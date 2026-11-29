@@ -150,6 +150,8 @@ Once an investigation has a verdict, an analyst or admin can record what the inc
 | `GET /api/incidents/{id}/feedback` | Who answered what |
 | `GET /api/feedback/summary` | How the verdicts compare with the answers, real incidents apart from demo ones |
 
+"Real" means submitted through the API, so a sample sent with `scripts/try-incident.ps1` counts as real if you answer about it.
+
 To try the whole path, with the gateway and agent running (above):
 
 ```bash

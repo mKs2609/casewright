@@ -126,7 +126,7 @@ Around them sit the usual web defences: Argon2 password hashes, short-lived toke
 |---|---|---|---|
 | **Fourth held-out set** (40, committed before the change: the honest number) | **6 of 20 (30%)** | **3 of 20 (15%)** | caught ≥ 90%, false alarms ≤ 10% |
 | Its phone calls alone (before the change: 0 of 10 caught) | 2 of 10 | 2 of 10 | |
-| 10 calls written by the project owner after the change (before it: 3 of 5 caught) | 3 of 5 | 0 of 5 | |
+| 10 calls written by the project owner, sent after the change was frozen (before it: 3 of 5 caught) | 3 of 5 | 0 of 5 | |
 | The previous round's fresh set, its one honest run | 8 of 20 (40%) | 2 of 20 (10%) | |
 | Earlier sets the changes were made from (204) | 85 of 102 (83%) | 13 of 102 (13%) | flattering, by design |
 | First held-out set, with the local AI model (one recorded run) | 20 of 20 (100%) | 13 of 20 (65%) | |
