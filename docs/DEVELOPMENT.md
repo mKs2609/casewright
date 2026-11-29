@@ -140,6 +140,16 @@ A high-risk action (blocking an address, domain or number, quarantining an email
 
 Internal addresses and your own domains can never be blocked, whatever an incident says. So a hidden "block 10.0.0.5" note in an email goes nowhere.
 
+## The feedback API
+
+Once an investigation has a verdict, an analyst or admin can record what the incident really was (ADR-66). Each person has one answer per incident; sending a different one replaces it, and the audit log keeps every answer.
+
+| Request | What it does |
+|---|---|
+| `POST /api/incidents/{id}/feedback` | Body `{"label": "attack"}` or `{"label": "harmless"}` |
+| `GET /api/incidents/{id}/feedback` | Who answered what |
+| `GET /api/feedback/summary` | How the verdicts compare with the answers, real incidents apart from demo ones |
+
 To try the whole path, with the gateway and agent running (above):
 
 ```bash

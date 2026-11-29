@@ -9,25 +9,22 @@ Updated at the start and end of every step.
 
 ## Now
 
-### Step 24: Recognising what a caller asks for (on `feature/request-recognition`, ADR-65)
-Step 23 made a stranger's request count for enough, but only when a rule recognises the request. All seven fresh scam calls it missed asked in words no rule knows ("read the three small numbers on the back", "press approve and enter your PIN"). This step recognises the shape of a request instead of its wording, measured the same way.
-- [x] A fourth held-out set (40: 20 attacks, 20 harmless; half of it phone calls), written before any change and checked for form only; the agent has not been run on it
-- [x] Committed and pushed before any change (Mohit)
-- [x] Optional: hand-written examples from Mohit, kept unseen until the change is frozen (10 calls, sent after the freeze)
-- [x] Mohit's 10 calls (a fifth held-out set) committed and pushed, then run once; the result published as it came out: 3 of 5 scams caught, no false alarm, the same as before the change
-- [x] The design, from the seen sets only (all 204, including the third held-out set), told to Mohit before it is built; measured with the rule engine, so CI checks it
-- [x] The "What to do" advice for phone scams matches what the caller asked for (it always talked about one-time codes)
-- [x] Built, with tests that must fire and must not, and mutation checks (28 of 28 caught)
-- [x] The fresh set run once; the result published as it came out: phone scams 0 to 2 of 10, no new false alarm (8 more on the seen sets)
-- [x] `docs/EVALUATION.md` regenerated, README, decision record (ADR-65), `AGENTS.md`
-- [x] A real run (the scam-call demo: the finding and the advice name a code and an app, the gateway accepted the report)
+### Step 25a: Analyst feedback in the gateway (on `feature/analyst-feedback`, ADR-66)
+An analyst records what an incident really was (an attack, or harmless); the gateway compares it with the verdict, so accuracy can one day be measured on real decisions instead of made-up examples. Decided with Mohit: two parts (25a the gateway, 25b the dashboard); an analyst may change their answer (the latest counts, every change audited); demo and red-team incidents are counted apart from real ones; no free-text comment.
+- [x] Migration V10: `incident_feedback` (one answer per analyst per incident, attack or harmless)
+- [x] `POST /api/incidents/{id}/feedback` (analysts and admins; only once there is a verdict) and `GET` for an incident's answers
+- [x] `GET /api/feedback/summary`: caught, missed, false alarms, correctly closed, disputed; real and demo apart
+- [x] Every answer in the audit log (short facts only), so the live feed updates
+- [x] Tests: roles, validation without echo, no verdict yet, changing an answer, the summary's counts (18); mutation checks (15 of 15)
+- [x] Docs: ARCHITECTURE, DEVELOPMENT, SECURITY, decision record (ADR-66), README, `AGENTS.md`
+- [x] A real run (Mohit's login, through the dashboard's server: an answer on demo incident 82 counted under demo, the same answer again changed nothing, `malicious` refused, one audit entry, the chain still valid)
 - [ ] All checks pass on GitHub
 - [ ] Merged
 
 ## Next
 
-### Step 25: Analyst feedback
-An analyst marks each verdict right or wrong, so accuracy can one day be measured on real decisions instead of made-up examples. Gateway (a migration, an API, audit entries) and dashboard.
+### Step 25b: Analyst feedback in the dashboard
+On each incident, "What was it really? Attack / Harmless" and who said what; on the Overview, the agreement numbers.
 
 ### Optional
 - A short demo video or GIF at the top of the README (Mohit decided it is not needed for now)
@@ -51,6 +48,7 @@ Oracle Cloud's free ARM server (ADR-56), or Azure for Students if its support li
 
 ## Done
 
+- **2026-11-28:** Step 24 (recognising requests) merged: PR #34, with every check passing. On the fourth held-out set: phone scams caught 0 to 2 of 10, no new false alarm; on Mohit's own 10 calls: 3 of 5 caught and no false alarm, the same as before the change.
 - **2026-11-27:** Step 23 (how evidence adds up) merged: PR #33, with every check passing. On the third held-out set: 8 of 20 attacks caught (3 before), 2 of 20 false alarms; phone scams 3 of 10 (0 before).
 - **2026-11-26:** Step 22 (better detection, measured honestly) merged: PR #32, with every check passing (the dependency audit without the picomatch exception). On the fresh sets: 13 of 32 attacks caught, 6 of 32 false alarms.
 - **2026-11-24:** Step 21 (code cleanup) merged: PR #31.
