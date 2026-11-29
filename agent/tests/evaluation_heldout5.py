@@ -3,9 +3,11 @@ project owner.
 
 Why it matters: every earlier set except the independent one was written by the same author as
 the detectors, and the fourth by an author who had the step-24 design in mind. These calls were
-written by the project owner, who did not write the detectors, after the step-24 change was frozen,
-without looking at the code or the design notes. They were committed and pushed before being run,
-and are run once.
+written by the project owner, who did not write the detectors, and sent after the step-24 change was
+frozen. They were committed and pushed before being run, and are run once. The owner says they were
+written before reading the design, but had been shown it by the time they were sent, and nothing
+recorded dates the writing, so the set is not claimed to be blind. (Corrected 2026-11-30: this
+description first said they were written after the freeze, without seeing the design.)
 
 Copied in as written, typing included. Only what the project's rules require was changed:
 - phone numbers: real-looking ones became reserved example numbers (+1 555 555 01xx), each call its

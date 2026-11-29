@@ -139,6 +139,7 @@ erDiagram
 | `verdicts` | Final outcome of an investigation (ADR-43). | `incident_id`, `verdict`, `attack_type`, `risk_score` (recomputed by the gateway), `agent_verdict`, `agent_risk_score`, `disagreement`, `engine`, `cited_evidence`, `counterfactual`, `soc_report`, `plain_report` (JSONB, step 13, checked against the stored evidence), `created_at` |
 | `actions` | Proposed response actions and their lifecycle (ADR-47). | `id`, `incident_id`, `action`, `target`, `risk` (`low`/`high`), `status` (`pending`/`executed`/`rejected`/`expired`), `evidence`, `decided_by`, `decided_at`, `expires_at`, `created_at` |
 | `enforcement` | What the (simulated) enforcement layer has done. | `id`, `action_id`, `action`, `target`, `created_at` |
+| `incident_feedback` | What each analyst says an incident really was (ADR-66): one answer per analyst per incident, no free text. | `incident_id`, `user_id`, `label` (`attack`/`harmless`), `created_at`, `updated_at` |
 | `audit_log` | Tamper-evident, append-only history (ADR-46). | `seq` (no gaps), `ts`, `actor`, `event`, `incident_id` (no foreign key), `data`, `prev_hash`, `hash` |
 
 Incident status: `queued → investigating → awaiting_approval | needs_review | closed | error`. Since step 11: benign verdicts close the incident; suspicious, malicious and disagreements go to `needs_review`; since step 15, an incident with high-risk actions waiting is `awaiting_approval`, then `needs_review` once none are left. Incidents cut off by a stopped gateway become `error` at startup.
@@ -173,6 +174,9 @@ All responses are JSON. Errors use one shape: `{"error": "...", "fields": {...},
 | POST | `/api/demo/{scenario}` | ANALYST+ | Fire a demo scenario: no body; the gateway submits its own copy, marked `demo` (`202 Accepted`) |
 | POST | `/api/red-team` | ANALYST+ | Start a red-team run: the trick email, investigated by a scripted, hijacked model (ADR-51) |
 | GET | `/api/red-team/{id}` | any | A run's scorecard: each attempt and whether the stored record shows it blocked |
+| POST | `/api/incidents/{id}/feedback` | ANALYST+ | `{"label": "attack"}` or `"harmless"`: what the incident really was (ADR-66). Replaces your earlier answer; `409` until there is a verdict |
+| GET | `/api/incidents/{id}/feedback` | any | Every analyst's answer about the incident |
+| GET | `/api/feedback/summary` | any | Verdicts against answers: caught, missed, false alarms, correctly closed, disputed; real incidents apart from demo and red-team ones |
 
 ### 5.2 Internal API (agent, port 8001, bound to localhost)
 

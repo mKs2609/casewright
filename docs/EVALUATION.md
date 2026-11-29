@@ -61,7 +61,7 @@ Why the fresh scam calls still got past (read after the one run; nothing was cha
 - `held4-call-refund-qr`: "put your PIN": "put" again.
 - `held4-call-traffic-fine`: "clear it today" (the fine): "clear" is not one of the money verbs.
 - `held4-call-it-current-password`: "what's your current password?": a question, as above.
-- `held4-call-sim-5g-upgrade`: "send an SMS ... with the word UPGRADE and the 20 digits": cutting the clause at "and" separated the verb from the digits.
+- `held4-call-sim-5g-upgrade`: "send an SMS ... with the word UPGRADE and the 20 digits": the verb and the digits are too far apart, and in different clauses.
 
 And why its two harmless calls were flagged:
 
@@ -70,7 +70,7 @@ And why its two harmless calls were flagged:
 
 #### On the project owner's own calls
 
-Ten calls written by the project owner after the change was frozen, without seeing the code or the design, and run once:
+Ten calls written by the project owner, sent after the change was frozen, pushed, and run once:
 
 | The project owner's calls (run once) | Before step 24 | After step 24 |
 |---|---|---|
@@ -117,8 +117,8 @@ No: they caught 8 more attacks on the sets they were made from, but 0 more on th
 - **Second held-out set**: 40 incidents, 20 attacks and 20 harmless (`agent/tests/evaluation_heldout2.py`). Written before the step-22 fixes, committed and pushed before any of them, and run once after them. Read for step 23, so now seen.
 - **Independent set**: 24 incidents, 12 attacks and 12 harmless, emails and calls (`agent/tests/evaluation_independent.py`). The incidents were chosen by the project owner, who did not write the detectors, and worded with ChatGPT; nobody working on the detectors saw them until the step-22 fixes were frozen. Copied in with only the rupee sign, reserved phone numbers and source labels added, then run once. Read for step 23, so now seen.
 - **Third held-out set**: 40 incidents, 20 attacks and 20 harmless (`agent/tests/evaluation_heldout3.py`), half of them phone calls. Written before the step-23 change and run once after it. Read for step 24, so now seen.
-- **Fourth held-out set**: 40 incidents, 20 attacks and 20 harmless (`agent/tests/evaluation_heldout4.py`), half of them phone calls. Written before the step-24 change, committed and pushed before any of it, and run once after it was frozen. Its author had a rough idea of the change in mind, so it also has scams that do not fit that idea and harmless calls that do.
-- **The project owner's calls**: 10 incidents, 5 attacks and 5 harmless, all phone calls (`agent/tests/evaluation_heldout5.py`). Written by the project owner, who did not write the detectors, after the step-24 change was frozen and without seeing it; copied in as written, with only reserved numbers, the three example people and sources added; committed and pushed, then run once.
+- **Fourth held-out set**: 40 incidents, 20 attacks and 20 harmless (`agent/tests/evaluation_heldout4.py`), half of them phone calls. Written before the step-24 change, committed and pushed before any of it, and run once after it was frozen. Its author had a rough idea of the change in mind, so it also has scams that do not fit that idea and harmless calls that do. The same author then wrote the change, and while doing so opened the set's opening description, its first emails and the names of three of its scam calls, so it was not fully blind either. The agent was not run on it until the change was frozen.
+- **The project owner's calls**: 10 incidents, 5 attacks and 5 harmless, all phone calls (`agent/tests/evaluation_heldout5.py`). Written by the project owner, who did not write the detectors, and sent after the step-24 change was frozen; copied in as written, with only reserved numbers, the three example people and sources added; committed and pushed, then run once. The owner says the calls were written before reading the design, but had been shown it by the time they were sent, and nothing recorded dates the writing, so this set is not claimed to be blind.
 - Every attack follows a pattern from a public source (below). Every name, address and number is a reserved example one. None is one of the six demo scenarios.
 - Every set includes hard cases on purpose, both ways: attacks with no obvious keyword, and harmless messages that contain one (a real bank email with a one-time code, an angry customer threatening legal action, a company VPN in another country).
 - All sets are frozen. A new example is added, never an old one changed.

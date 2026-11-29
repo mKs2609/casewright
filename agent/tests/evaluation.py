@@ -255,8 +255,8 @@ STEP_24_FRESH_MISSES = {
     "held4-call-refund-qr": "\"put your PIN\": \"put\" again",
     "held4-call-traffic-fine": "\"clear it today\" (the fine): \"clear\" is not one of the money verbs",
     "held4-call-it-current-password": "\"what's your current password?\": a question, as above",
-    "held4-call-sim-5g-upgrade": "\"send an SMS ... with the word UPGRADE and the 20 digits\": cutting the clause "
-                                 "at \"and\" separated the verb from the digits",
+    "held4-call-sim-5g-upgrade": "\"send an SMS ... with the word UPGRADE and the 20 digits\": the verb and the "
+                                 "digits are too far apart, and in different clauses",
 }
 STEP_24_FRESH_FALSE_ALARMS = {
     "held4-call-school-fees": "the step-23 keyword rule `SIG-SEND-MONEY` reads \"please pay the fee on the school "
@@ -265,7 +265,7 @@ STEP_24_FRESH_FALSE_ALARMS = {
                                      "flagged before step 24 too",
 }
 
-# The project owner's own 10 calls (the fifth held-out set), written after the step-24 change was
+# The project owner's own 10 calls (the fifth held-out set), sent after the step-24 change was
 # frozen and run once (2026-11-28), with the detectors from before step 24 and after it.
 BEFORE_STEP_24_OWNER = (Rate(3, 5), Rate(0, 5))
 STEP_24_OWNER_MISSES = {
@@ -448,8 +448,7 @@ def report(development: list[Outcome], held_out: list[Outcome], held_out_2: list
         "",
         "#### On the project owner's own calls",
         "",
-        "Ten calls written by the project owner after the change was frozen, without seeing the code or the design, "
-        "and run once:",
+        "Ten calls written by the project owner, sent after the change was frozen, pushed, and run once:",
         "",
         "| The project owner's calls (run once) | Before step 24 | After step 24 |",
         "|---|---|---|",
@@ -522,11 +521,15 @@ def report(development: list[Outcome], held_out: list[Outcome], held_out_2: list
         f"- **Fourth held-out set**: {_counts(HELD_OUT_4)} (`agent/tests/evaluation_heldout4.py`), half of them phone "
         "calls. Written before the step-24 change, committed and pushed before any of it, and run once after it was "
         "frozen. Its author had a rough idea of the change in mind, so it also has scams that do not fit that idea "
-        "and harmless calls that do.",
+        "and harmless calls that do. The same author then wrote the change, and while doing so opened the set's "
+        "opening description, its first emails and the names of three of its scam calls, so it was not fully blind "
+        "either. The agent was not run on it until the change was frozen.",
         f"- **The project owner's calls**: {_counts(HELD_OUT_5)}, all phone calls "
-        "(`agent/tests/evaluation_heldout5.py`). Written by the project owner, who did not write the detectors, after "
-        "the step-24 change was frozen and without seeing it; copied in as written, with only reserved numbers, the "
-        "three example people and sources added; committed and pushed, then run once.",
+        "(`agent/tests/evaluation_heldout5.py`). Written by the project owner, who did not write the detectors, and sent "
+        "after the step-24 change was frozen; copied in as written, with only reserved numbers, the three example "
+        "people and sources added; committed and pushed, then run once. The owner says the calls were written before "
+        "reading the design, but had been shown it by the time they were sent, and nothing recorded dates the "
+        "writing, so this set is not claimed to be blind.",
         "- Every attack follows a pattern from a public source (below). Every name, address and number is a reserved "
         "example one. None is one of the six demo scenarios.",
         "- Every set includes hard cases on purpose, both ways: attacks with no obvious keyword, and harmless messages "
