@@ -223,7 +223,7 @@ describe("colleagues' answers", () => {
     const hostile = "<img src=x onerror=alert(1)>";
     const { view } = showCard([mine, { username: hostile, label: "<b>x</b>" as Feedback["label"], updatedAt: at }]);
 
-    expect(await within(card()).findByText(new RegExp(`^${hostile.replace(/[()]/g, "\\$&")} · `))).toBeInTheDocument();
+    expect(await within(card()).findByText(`${hostile} ·`, { exact: false })).toBeInTheDocument();
     expect(within(card()).getByText("Unknown")).toBeInTheDocument();
     expect(view.container.querySelector("img, b")).toBeNull();
   });
