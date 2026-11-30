@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { isAttack, isWaiting, ofKind, shown, type Filters, type KindChoice, type Show } from "../filters";
 import { CountUp, Skeleton } from "../motion";
 import type { AuditCheck, IncidentSummary } from "../types";
+import { FeedbackNumbers } from "./Feedback";
 import { IncidentList } from "./IncidentList";
 import type { Tab } from "./IncidentPage";
 
@@ -91,6 +92,8 @@ export function Overview({ incidents, audit, error, filters, onFilter, onOpen }:
           )}
         </li>
       </ul>
+
+      <FeedbackNumbers incidents={incidents} />
 
       <div className="filter-row">
         <div className="filter-group" role="group" aria-label="Type">

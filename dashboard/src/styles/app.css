@@ -1000,6 +1000,32 @@ td {
 }
 
 /* Approval: a human decision, on an amber hairline */
+.feedback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.feedback .button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 var(--glow-radius) var(--glow-accent);
+}
+
+.feedback-answers,
+.feedback-boxes,
+.feedback-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.feedback-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .approval {
   border-color: color-mix(in srgb, var(--color-suspicious) 60%, transparent);
   background: var(--tint-suspicious);

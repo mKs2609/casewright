@@ -160,10 +160,14 @@ export function liveFeed() {
 /** A feed that stays open and says nothing: the dashboard as it was before live updates. */
 const quietFeed = () => new Response(new ReadableStream<Uint8Array>(), { status: 200 });
 
+const noCounts = { caught: 0, missed: 0, falseAlarms: 0, correctlyClosed: 0, disputed: 0 };
+
 export const loggedInAs = (user: User, detail: IncidentDetail = incident) => ({
   "GET /api/me": { status: 200, body: user },
   "GET /api/incidents/events": quietFeed as Answer,
   "GET /api/incidents": { status: 200, body: [summary] },
   [`GET /api/incidents/${detail.id}`]: { status: 200, body: detail },
+  [`GET /api/incidents/${detail.id}/feedback`]: { status: 200, body: [] },
+  "GET /api/feedback/summary": { status: 200, body: { real: noCounts, demo: noCounts } },
   "GET /api/audit/verify": { status: 200, body: { valid: true, entries: 24, headSeq: 24, brokenAt: null } },
 });

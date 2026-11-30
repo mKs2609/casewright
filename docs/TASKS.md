@@ -3,28 +3,27 @@
 The working board. [`ROADMAP.md`](ROADMAP.md) is the long-term plan; this file tracks what is happening **now**.
 Updated at the start and end of every step.
 
-**Last updated:** 2026-11-28
+**Last updated:** 2026-11-30
 
 ---
 
 ## Now
 
-### Step 25a: Analyst feedback in the gateway (on `feature/analyst-feedback`, ADR-66)
-An analyst records what an incident really was (an attack, or harmless); the gateway compares it with the verdict, so accuracy can one day be measured on real decisions instead of made-up examples. Decided with Mohit: two parts (25a the gateway, 25b the dashboard); an analyst may change their answer (the latest counts, every change audited); demo and red-team incidents are counted apart from real ones; no free-text comment.
-- [x] Migration V10: `incident_feedback` (one answer per analyst per incident, attack or harmless)
-- [x] `POST /api/incidents/{id}/feedback` (analysts and admins; only once there is a verdict) and `GET` for an incident's answers
-- [x] `GET /api/feedback/summary`: caught, missed, false alarms, correctly closed, disputed; real and demo apart
-- [x] Every answer in the audit log (short facts only), so the live feed updates
-- [x] Tests: roles, validation without echo, no verdict yet, changing an answer, the summary's counts (18); mutation checks (15 of 15)
-- [x] Docs: ARCHITECTURE, DEVELOPMENT, SECURITY, decision record (ADR-66), README, `AGENTS.md`
-- [x] A real run (Mohit's login, through the dashboard's server: an answer on demo incident 82 counted under demo, the same answer again changed nothing, `malicious` refused, one audit entry, the chain still valid)
+### Step 25b: Analyst feedback in the dashboard (on `feature/feedback-dashboard`, ADR-66)
+The gateway side (25a) is merged. This adds the question to each incident and the numbers to the Overview.
+- [x] The design told to Mohit before it is built (colleagues' answers hidden until you answer; saved at once)
+- [x] On each incident: "What was it really? Attack / Harmless", and who said what
+- [x] On the Overview: how the verdicts compare with the answers, real incidents apart from demo ones
+- [x] Tests (24: roles, errors, changing an answer, live updates, untrusted text) and mutation checks (30 of 30)
+- [x] After a first look in the browser: the card folds once answered, the numbers moved above the incidents, the chosen button's glow fixed
+- [x] Docs: DESIGN_SYSTEM, README, decision record (ADR-66)
+- [x] A real run in the browser (Mohit answered demo incident 61: saved, one audit entry, demo count 1 to 2, real still 0, the chain valid)
 - [ ] All checks pass on GitHub
 - [ ] Merged
 
 ## Next
 
-### Step 25b: Analyst feedback in the dashboard
-On each incident, "What was it really? Attack / Harmless" and who said what; on the Overview, the agreement numbers.
+Nothing planned yet.
 
 ### Optional
 - A short demo video or GIF at the top of the README (Mohit decided it is not needed for now)
@@ -48,6 +47,7 @@ Oracle Cloud's free ARM server (ADR-56), or Azure for Students if its support li
 
 ## Done
 
+- **2026-11-30:** Step 25a (analyst feedback in the gateway) merged: PR #35, with every check passing, and with corrections to what the evaluation said about the fourth set and Mohit's calls (wording only).
 - **2026-11-28:** Step 24 (recognising requests) merged: PR #34, with every check passing. On the fourth held-out set: phone scams caught 0 to 2 of 10, no new false alarm; on Mohit's own 10 calls: 3 of 5 caught and no false alarm, the same as before the change.
 - **2026-11-27:** Step 23 (how evidence adds up) merged: PR #33, with every check passing. On the third held-out set: 8 of 20 attacks caught (3 before), 2 of 20 false alarms; phone scams 3 of 10 (0 before).
 - **2026-11-26:** Step 22 (better detection, measured honestly) merged: PR #32, with every check passing (the dependency audit without the picomatch exception). On the fresh sets: 13 of 32 attacks caught, 6 of 32 false alarms.
