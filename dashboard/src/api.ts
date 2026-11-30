@@ -3,6 +3,9 @@ import type {
   AuditCheck,
   AuthOptions,
   DemoScenario,
+  Feedback,
+  FeedbackLabel,
+  FeedbackSummary,
   IncidentDetail,
   IncidentSummary,
   RedTeamCard,
@@ -117,6 +120,10 @@ export const api = {
   incidents: () => get<IncidentSummary[]>("/incidents"),
   incident: (id: number) => get<IncidentDetail>(`/incidents/${id}`),
   decide: (id: number, decision: "approve" | "reject") => post<Action>(`/actions/${id}/decision`, { decision }),
+  feedback: (incidentId: number) => get<Feedback[]>(`/incidents/${incidentId}/feedback`),
+  giveFeedback: (incidentId: number, label: FeedbackLabel) =>
+    post<Feedback[]>(`/incidents/${incidentId}/feedback`, { label }),
+  feedbackSummary: () => get<FeedbackSummary>("/feedback/summary"),
   auditCheck: () => get<AuditCheck>("/audit/verify"),
   /** The demo buttons. Names that are not plain lowercase words are dropped: they become part of a URL. */
   demoScenarios: async () =>

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import type { IncidentDetail, User } from "../types";
 import { Actions } from "./Actions";
+import { FeedbackCard } from "./Feedback";
 import { EvidenceTimeline, IncidentHeader } from "./Investigation";
 import { RedTeamCard } from "./RedTeamCard";
 import { Reports } from "./Reports";
@@ -55,6 +56,7 @@ export function IncidentPage({ incident, user, highlighted, onCite, onDecided, o
         All incidents
       </button>
       <IncidentHeader incident={incident} />
+      {incident.verdict && <FeedbackCard key={incident.id} incident={incident} user={user} />}
       {waiting > 0 && tab !== "actions" && (
         <p className="notice waiting-note">
           {waiting === 1 ? "1 action is" : `${waiting} actions are`} waiting for a decision.{" "}

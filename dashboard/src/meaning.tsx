@@ -71,6 +71,13 @@ const RED_TEAM_OUTCOMES: Record<string, Meaning> = {
 };
 export const redTeamOutcomeMeaning = (outcome: string): Meaning => RED_TEAM_OUTCOMES[outcome] ?? UNKNOWN;
 
+// What an analyst says an incident really was (ADR-66).
+const FEEDBACK: Record<string, Meaning> = {
+  attack: { word: "Attack", tone: "malicious", Icon: OctagonX },
+  harmless: { word: "Harmless", tone: "benign", Icon: Check },
+};
+export const feedbackMeaning = (label: string): Meaning => FEEDBACK[label] ?? UNKNOWN;
+
 /** On incidents fired from the demo buttons, so a made-up incident is never mistaken for a real one. */
 export const SIMULATED: Meaning = { word: "Simulated", tone: "muted", Icon: FlaskConical };
 

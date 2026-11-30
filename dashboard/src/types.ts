@@ -129,6 +129,29 @@ export interface RedTeamCard {
   rows: RedTeamRow[];
 }
 
+export type FeedbackLabel = "attack" | "harmless";
+
+/** One analyst's answer about what an incident really was. */
+export interface Feedback {
+  username: string;
+  label: FeedbackLabel;
+  updatedAt: string;
+}
+
+export interface FeedbackCounts {
+  caught: number;
+  missed: number;
+  falseAlarms: number;
+  correctlyClosed: number;
+  disputed: number;
+}
+
+/** Verdicts against answers: incidents sent to the API apart from demo and red-team ones. */
+export interface FeedbackSummary {
+  real: FeedbackCounts;
+  demo: FeedbackCounts;
+}
+
 export interface AuditCheck {
   valid: boolean;
   entries: number;

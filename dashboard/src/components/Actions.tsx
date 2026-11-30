@@ -6,7 +6,7 @@ import { ACTION_WORDS, actionStatusMeaning, when } from "../meaning";
 import type { Action, Evidence, User } from "../types";
 import { EvidenceChip, SignalChips, StatusChip } from "./Chips";
 
-const canDecide = (user: User) => user.role === "ANALYST" || user.role === "ADMIN";
+export const canDecide = (user: User) => user.role === "ANALYST" || user.role === "ADMIN";
 
 interface ApprovalProps {
   action: Action;
