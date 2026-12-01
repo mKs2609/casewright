@@ -148,9 +148,9 @@ Once an investigation has a verdict, an analyst or admin can record what the inc
 |---|---|
 | `POST /api/incidents/{id}/feedback` | Body `{"label": "attack"}` or `{"label": "harmless"}` |
 | `GET /api/incidents/{id}/feedback` | Who answered what |
-| `GET /api/feedback/summary` | How the verdicts compare with the answers, real incidents apart from demo ones |
+| `GET /api/feedback/summary` | How the verdicts compare with the answers, real incidents apart from made-up ones |
 
-"Real" means submitted through the API, so a sample sent with `scripts/try-incident.ps1` counts as real if you answer about it.
+"Real" means submitted through the API and about someone other than the three fictional employees (ADR-67), so samples from `scripts/try-incident.ps1` count as made up.
 
 To try the whole path, with the gateway and agent running (above):
 

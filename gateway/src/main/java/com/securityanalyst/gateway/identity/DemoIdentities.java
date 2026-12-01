@@ -41,6 +41,9 @@ public class DemoIdentities implements ApplicationRunner {
                     List.of("it-support@example.com", "sales-ops@example.com"),
                     List.of("+15555550100", "+15555550199"), "Delhi")));
 
+    /** The fictional employees: an incident about one of them is never a real incident (ADR-67). */
+    public static final List<String> IDENTITIES = PEOPLE.stream().map(Person::identity).toList();
+
     private final MonitoredIdentityService identities;
 
     public DemoIdentities(MonitoredIdentityService identities) {

@@ -1,6 +1,7 @@
 package com.securityanalyst.gateway.feedback;
 
 import java.time.Instant;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.securityanalyst.gateway.audit.AuditLog;
 import com.securityanalyst.gateway.auth.AuthenticatedUser;
 import com.securityanalyst.gateway.common.ApiException;
+import com.securityanalyst.gateway.identity.DemoIdentities;
 
 /**
  * What analysts say incidents really were (step 25a, ADR-66), and how that compares with the
@@ -34,7 +36,10 @@ public class FeedbackService {
         static final Counts NONE = new Counts(0, 0, 0, 0, 0);
     }
 
-    /** Real incidents (submitted through the API) apart from made-up ones (demo scenarios, red-team runs). */
+    /**
+     * Real incidents apart from made-up ones. Real: submitted through the API, about someone who is not
+     * one of the fictional employees. Made up: everything else (ADR-67).
+     */
     public record Summary(Counts real, Counts demo) {
     }
 
@@ -80,6 +85,8 @@ public class FeedbackService {
     @Transactional(readOnly = true)
     public Summary summary() {
         Map<String, Counts> groups = new HashMap<>();
+        // One "?" for each fictional employee; their names go in as parameters.
+        String placeholders = String.join(", ", Collections.nCopies(DemoIdentities.IDENTITIES.size(), "?"));
         jdbc.query("""
                 WITH latest AS (
                     SELECT DISTINCT ON (incident_id) incident_id, label
@@ -87,7 +94,7 @@ public class FeedbackService {
                 ), disputed AS (
                     SELECT incident_id FROM incident_feedback GROUP BY incident_id HAVING count(DISTINCT label) > 1
                 )
-                SELECT CASE WHEN i.source = 'api' THEN 'real' ELSE 'demo' END AS grp,
+                SELECT CASE WHEN i.source = 'api' AND i.subject_identity NOT IN (%s) THEN 'real' ELSE 'demo' END AS grp,
                        count(*) FILTER (WHERE l.label = 'attack' AND i.status <> 'closed') AS caught,
                        count(*) FILTER (WHERE l.label = 'attack' AND i.status = 'closed') AS missed,
                        count(*) FILTER (WHERE l.label = 'harmless' AND i.status <> 'closed') AS false_alarms,
@@ -95,10 +102,10 @@ public class FeedbackService {
                        count(d.incident_id) AS disputed
                 FROM latest l JOIN incidents i ON i.id = l.incident_id
                 LEFT JOIN disputed d ON d.incident_id = l.incident_id
-                GROUP BY grp""", (RowCallbackHandler) rs -> {
+                GROUP BY grp""".formatted(placeholders), (RowCallbackHandler) rs -> {
             groups.put(rs.getString("grp"), new Counts(rs.getInt("caught"), rs.getInt("missed"),
                     rs.getInt("false_alarms"), rs.getInt("correctly_closed"), rs.getInt("disputed")));
-        });
+        }, DemoIdentities.IDENTITIES.toArray());
         return new Summary(groups.getOrDefault("real", Counts.NONE), groups.getOrDefault("demo", Counts.NONE));
     }
 

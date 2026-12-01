@@ -108,11 +108,11 @@ Around them sit the usual web defences: Argon2 password hashes, short-lived toke
 
 | Suite | Tests | Covers, among other things |
 |---|---|---|
-| Gateway (Java) | 382 | Approvals (roles, two at once, expiry, deciding your own account), analyst feedback, the action policy, the audit chain catching edited, removed or forged entries, refusing malformed agent events, auth, rate limits and headers |
+| Gateway (Java) | 383 | Approvals (roles, two at once, expiry, deciding your own account), analyst feedback, the action policy, the audit chain catching edited, removed or forged entries, refusing malformed agent events, auth, rate limits and headers |
 | Agent (Python) | 1269 | The six demo scenarios with and without the AI, the 254-incident evaluation, and a red-team suite where a scripted hijacked model tries every trick and is refused or overruled |
 | Dashboard (TypeScript) | 166 | Hostile markup in every incident field staying text, no links built from incident data, roles, session renewal, the live feed, the filters, accessible tabs, design tokens only |
 
-**Tests of the tests.** New code is checked by breaking it on purpose, one change at a time (for example removing the role check on approvals, or the tool allow-list itself), and confirming a named test fails. The latest change, analyst feedback: 45 of 45 caught (15 in the gateway, 30 in the dashboard).
+**Tests of the tests.** New code is checked by breaking it on purpose, one change at a time (for example removing the role check on approvals, or the tool allow-list itself), and confirming a named test fails. The latest change, analyst feedback: 52 of 52 caught (19 in the gateway, 33 in the dashboard).
 
 **Security in CI.** A dependency audit, a scan of the whole git history for secrets and static analysis run on every pull request and every week; any finding fails the build. Dependencies are pinned to exact versions (Python packages by hash, container images by digest).
 
@@ -133,7 +133,7 @@ Around them sit the usual web defences: Argon2 password hashes, short-lived toke
 
 The latest change recognises what a caller asks for by the shape of the request (an instruction, a request verb, something valuable) rather than fixed phrases, and the advice now matches the request. On the fresh set it caught 2 more phone scams with no new false alarm, against 8 more on the sets it was made from, and none more on 10 calls the project owner wrote: callers used verbs outside its lists or asked with a question. The round before made a stranger's request count for more (5 more caught on its fresh set); the one before that added keyword rules that caught nothing more. Every result is published as it came out, not tuned away. The AI model catches every attack it was tested on but flags most harmless incidents too. Neither meets both targets yet. Every miss, the 95% ranges and the method are in [EVALUATION.md](docs/EVALUATION.md); CI fails if those published numbers stop matching what the agent does.
 
-**Decisions on record.** 66 design decisions are written down with their reasons, alternatives and trade-offs in [DECISIONS.md](docs/DECISIONS.md).
+**Decisions on record.** 67 design decisions are written down with their reasons, alternatives and trade-offs in [DECISIONS.md](docs/DECISIONS.md).
 
 ## Limitations
 

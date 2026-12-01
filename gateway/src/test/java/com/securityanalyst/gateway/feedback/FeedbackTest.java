@@ -29,6 +29,9 @@ import com.securityanalyst.gateway.auth.AuthCookies;
 import com.securityanalyst.gateway.auth.Role;
 import com.securityanalyst.gateway.auth.User;
 import com.securityanalyst.gateway.auth.UserRepository;
+import com.securityanalyst.gateway.identity.Baseline;
+import com.securityanalyst.gateway.identity.DemoIdentities;
+import com.securityanalyst.gateway.identity.MonitoredIdentityService;
 
 import jakarta.servlet.http.Cookie;
 
@@ -42,6 +45,8 @@ import jakarta.servlet.http.Cookie;
 class FeedbackTest extends PostgresIntegrationTest {
 
     private static final String PASSWORD = "correct horse battery staple";
+    /** Someone who is not one of the fictional employees, so incidents about them can be real. */
+    private static final String PERSON = "feedback.person";
 
     @Autowired
     private MockMvc mvc;
@@ -53,6 +58,8 @@ class FeedbackTest extends PostgresIntegrationTest {
     private PasswordEncoder passwordEncoder;
     @Autowired
     private FeedbackService feedback;
+    @Autowired
+    private MonitoredIdentityService identities;
 
     private Cookie analyst;
     private Cookie second;
@@ -71,19 +78,26 @@ class FeedbackTest extends PostgresIntegrationTest {
         analyst = login("feedback.analyst", Role.ANALYST);
         second = login("feedback.second", Role.ANALYST);
         creator = users.findByUsername("feedback.analyst").orElseThrow().getId();
+        identities.create(PERSON, "Feedback Person", new Baseline(List.of("IN"), 3, 15, List.of("Windows NT 10.0"),
+                List.of("hr@example.com"), List.of("+15555550100"), "Delhi"));
     }
 
     @AfterEach
     void clean() {
         jdbc.update("DELETE FROM incidents WHERE created_by IN (SELECT id FROM app_users WHERE username LIKE 'feedback.%')");
         jdbc.update("DELETE FROM app_users WHERE username LIKE 'feedback.%'");
+        jdbc.update("DELETE FROM monitored_identities WHERE identity = ?", PERSON);
     }
 
     /** An investigated incident: its source, its status after the verdict, and the verdict (null: none yet). */
     private Long incident(String source, String status, String verdict) {
+        return incident(source, status, verdict, PERSON);
+    }
+
+    private Long incident(String source, String status, String verdict, String subject) {
         Long id = jdbc.queryForObject("""
                 INSERT INTO incidents (kind, subject_identity, payload, status, source, created_by)
-                VALUES ('email', 'priya.sharma', '{}'::jsonb, ?, ?, ?) RETURNING id""", Long.class, status, source, creator);
+                VALUES ('email', ?, '{}'::jsonb, ?, ?, ?) RETURNING id""", Long.class, subject, status, source, creator);
         if (verdict != null) {
             jdbc.update("""
                     INSERT INTO verdicts (incident_id, verdict, attack_type, risk_score, agent_verdict, agent_risk_score,
@@ -244,6 +258,20 @@ class FeedbackTest extends PostgresIntegrationTest {
         FeedbackService.Summary after = feedback.summary();
         assertThat(difference(before.real(), after.real())).isEqualTo(new FeedbackService.Counts(2, 1, 1, 1, 0));
         assertThat(difference(before.demo(), after.demo())).isEqualTo(new FeedbackService.Counts(1, 0, 0, 1, 0));
+    }
+
+    @Test
+    void anIncidentAboutAFictionalEmployeeIsNeverReal() throws Exception {
+        assertThat(DemoIdentities.IDENTITIES).containsExactly("priya.sharma", "arjun.mehta", "sara.khan");
+        FeedbackService.Summary before = feedback.summary();
+
+        for (String employee : DemoIdentities.IDENTITIES) {
+            answer(incident("api", "needs_review", "malicious", employee), "attack", analyst);
+        }
+
+        FeedbackService.Summary after = feedback.summary();
+        assertThat(difference(before.real(), after.real())).isEqualTo(new FeedbackService.Counts(0, 0, 0, 0, 0));
+        assertThat(difference(before.demo(), after.demo())).isEqualTo(new FeedbackService.Counts(3, 0, 0, 0, 0));
     }
 
     @Test
