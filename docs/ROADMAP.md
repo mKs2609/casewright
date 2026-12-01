@@ -50,7 +50,10 @@ Status: ✅ committed · 🟡 built, waiting for review/commit · ⬜ not starte
 | 23 | **How evidence adds up** | Combining evidence, scoring design, measuring a change honestly | Calls (and other incidents) scored on how their findings combine, measured once on a third held-out set committed before the change | ✅ |
 | 24 | **Recognising requests** | Generalising beyond keywords, matching advice to the attack | A request recognised by its shape (the caller tells you to do something with something valuable), and advice that fits the request; measured once on a fourth held-out set | ✅ |
 | 25a | **Analyst feedback: gateway** | Ground truth from real decisions, upserts, aggregate queries | An analyst records whether an incident was an attack or harmless; the gateway audits it and reports agreement with the verdicts, real incidents apart from demo ones (ADR-66) | ✅ |
-| 25b | **Analyst feedback: dashboard** | Small forms, showing agreement honestly | On each incident, "what was it really?" and who said what; the agreement numbers on the Overview | 🟡 |
+| 25b | **Analyst feedback: dashboard** | Small forms, showing agreement honestly | On each incident, "what was it really?" and who said what; the agreement numbers on the Overview | ✅ |
+| 26 | **Real incidents** | Defining what a measurement counts | Only incidents about people outside the sample employees count as real (ADR-67) | 🟡 |
+| 27 | **Reviewing closed incidents** | Selection bias, random sampling | The Overview offers random closed incidents to judge | ⬜ |
+| 28 | **Finish for showing** | Presenting a project | A demo video, a README pass, interview preparation | ⬜ |
 
 ## Suggested pace (8 weeks)
 

@@ -146,7 +146,7 @@ export interface FeedbackCounts {
   disputed: number;
 }
 
-/** Verdicts against answers: incidents sent to the API apart from demo and red-team ones. */
+/** Verdicts against answers: real incidents apart from made-up ones (demo, red-team, or about the sample employees). */
 export interface FeedbackSummary {
   real: FeedbackCounts;
   demo: FeedbackCounts;

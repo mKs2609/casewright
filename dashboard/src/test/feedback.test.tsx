@@ -272,6 +272,7 @@ describe("how often the verdicts were right", () => {
     ]);
     expect(panel).toHaveTextContent("Analysts disagree on 1; the latest answer is the one counted.");
     expect(panel.textContent).not.toContain("%");
+    expect(panel).not.toHaveTextContent("None yet");
   });
 
   it("keeps made-up incidents apart", async () => {
@@ -279,8 +280,9 @@ describe("how often the verdicts were right", () => {
 
     const panel = await numbers();
     expect(panel).toHaveTextContent("Real incidents: 0 answered");
-    expect(panel).toHaveTextContent("Demo and red-team runs: 3 answered");
-    expect(panel).toHaveTextContent("Samples sent with the test script count as real too.");
+    expect(panel).toHaveTextContent("Made-up incidents: 3 answered");
+    expect(panel).toHaveTextContent("None yet: incidents about the sample employees are made up.");
+    expect(panel).toHaveTextContent("Demo and red-team runs, and anything about the sample employees.");
     expect(within(panel).getAllByRole("listitem")).toHaveLength(4);
     expect(panel).not.toHaveTextContent("disagree");
   });

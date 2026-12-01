@@ -176,7 +176,7 @@ All responses are JSON. Errors use one shape: `{"error": "...", "fields": {...},
 | GET | `/api/red-team/{id}` | any | A run's scorecard: each attempt and whether the stored record shows it blocked |
 | POST | `/api/incidents/{id}/feedback` | ANALYST+ | `{"label": "attack"}` or `"harmless"`: what the incident really was (ADR-66). Replaces your earlier answer; `409` until there is a verdict |
 | GET | `/api/incidents/{id}/feedback` | any | Every analyst's answer about the incident |
-| GET | `/api/feedback/summary` | any | Verdicts against answers: caught, missed, false alarms, correctly closed, disputed; real incidents apart from demo and red-team ones |
+| GET | `/api/feedback/summary` | any | Verdicts against answers: caught, missed, false alarms, correctly closed, disputed; real incidents apart from made-up ones (demo, red-team, or about a fictional employee; ADR-67) |
 
 ### 5.2 Internal API (agent, port 8001, bound to localhost)
 

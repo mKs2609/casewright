@@ -137,7 +137,7 @@ const BOXES: { key: Exclude<keyof FeedbackCounts, "disputed">; words: string; wh
 
 const answered = (counts: FeedbackCounts) => BOXES.reduce((sum, { key }) => sum + counts[key], 0);
 
-function Numbers({ title, counts, note }: { title: string; counts: FeedbackCounts; note: string }) {
+function Numbers({ title, counts, note }: { title: string; counts: FeedbackCounts; note: string | null }) {
   const total = answered(counts);
   return (
     <div className="feedback-group">
@@ -158,7 +158,7 @@ function Numbers({ title, counts, note }: { title: string; counts: FeedbackCount
           Analysts disagree on {counts.disputed}; the latest answer is the one counted.
         </p>
       )}
-      <p className="small muted">{note}</p>
+      {note && <p className="small muted">{note}</p>}
     </div>
   );
 }
@@ -204,8 +204,16 @@ export function FeedbackNumbers({ incidents }: { incidents: IncidentSummary[] | 
       {failed && <p className="error-text">Could not load these numbers. Refresh to try again.</p>}
       {!failed && summary && (
         <>
-          <Numbers title="Real incidents" counts={summary.real} note="Samples sent with the test script count as real too." />
-          <Numbers title="Demo and red-team runs" counts={summary.demo} note="Made up, so counted apart." />
+          <Numbers
+            title="Real incidents"
+            counts={summary.real}
+            note={answered(summary.real) === 0 ? "None yet: incidents about the sample employees are made up." : null}
+          />
+          <Numbers
+            title="Made-up incidents"
+            counts={summary.demo}
+            note="Demo and red-team runs, and anything about the sample employees."
+          />
         </>
       )}
     </section>
