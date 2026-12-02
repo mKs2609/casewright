@@ -627,7 +627,7 @@ Refusals are `429` with a `Retry-After` header, in the usual error shape.
 
 **Why:** it turns everyday use into the measurement the made-up sets cannot give, with the same controls as approving actions (a server-side role check, an atomic write, an audit entry), and keeps practice runs out of the real number.
 **Alternatives considered:** a "right / wrong" button on the verdict (it records agreement but not the truth, so a later change of verdict could not be re-scored); one answer per incident, first one wins (a mistaken first click could never be corrected); a free-text reason (useful, but a new path for untrusted text); counting demo incidents in (made-up scenarios with known answers are what the measurement is meant to move beyond).
-**Trade-offs:** an analyst's answer is a judgement, not proof, and analysts mostly see what was flagged, so the missed box fills slowly unless closed incidents are reviewed too. Deleting a user deletes their answers (the audit log keeps the history). With few answers, the numbers are as uncertain as the small evaluation sets. "Real" means submitted through the API, which cannot tell a genuine incident from a sample: `scripts/try-incident.ps1` submits made-up ones the same way, so answers about those count as real (closed by ADR-67).
+**Trade-offs:** an analyst's answer is a judgement, not proof, and analysts mostly see what was flagged, so the missed box fills slowly unless closed incidents are reviewed too (ADR-68). Deleting a user deletes their answers (the audit log keeps the history). With few answers, the numbers are as uncertain as the small evaluation sets. "Real" means submitted through the API, which cannot tell a genuine incident from a sample: `scripts/try-incident.ps1` submits made-up ones the same way, so answers about those count as real (closed by ADR-67).
 
 ## ADR-67: An incident counts as real only if it is about a real person
 **Status:** Accepted (2026-12-01, by Mohit: "by person", approved before it was built). Changes what ADR-66 counts as real.
@@ -636,3 +636,16 @@ Refusals are `429` with a `Retry-After` header, in the usual error shape.
 **Why:** it describes what "real" means instead of trusting a label. It needs no change to the request, no migration, corrects old incidents too, and nobody can forget to set it.
 **Alternatives considered:** a "sample" mark sent with the request (old incidents stay wrong, and forgetting it counts as real); leaving it as a documented limit (the number would keep a name it does not deserve).
 **Trade-offs:** on a development machine and on the demo, the real count stays at 0 until real people can be added, which nothing does yet. A genuine employee with exactly one of the three identities (such as `priya.sharma`) would be counted as made up; a real installation would have to change the list.
+
+## ADR-68: A few closed incidents are offered for review
+**Status:** Accepted (2026-12-02, by Mohit, before it was built)
+**Context:** an incident with a benign verdict is closed without a person looking. People open what was flagged, so almost every answer (ADR-66) is about a flagged incident, and "missed: 0" may only mean that nobody looked (selection bias).
+**Decision:**
+- **The Overview offers up to 3 closed incidents nobody has judged** (`GET /api/feedback/review`), to analysts and admins, checked by the server. Once anyone answers, the incident leaves and another takes its place.
+- **The gateway chooses, in a shuffled but fixed order:** by a hash of the incident number, the same for everyone and for every request.
+- **The summary counts closed incidents nobody has judged**, real ones apart from made-up ones, beside the missed ones.
+- **Nothing is stored:** no migration, and no audit entry, because it only reads. The answers are stored and audited as before.
+
+**Why:** a fresh shuffle for each request would let people refresh until an incident looked interesting, which brings the bias back. The gateway chooses because the dashboard only has the newest 100 incidents and does not know which are judged. "Missed 0" means something different with 38 unjudged than with none.
+**Alternatives considered:** a new shuffle each time (above); the newest closed ones first (older ones would never come up); a stored sample (a table, for something a hash does); a miss rate (below).
+**Trade-offs:** answers from the review and ones people chose themselves are counted together, so the numbers do not give a miss rate. The person judging sees the verdict, as they need the evidence, and knows the incident was closed as safe, which may sway them. The order can be worked out from the incident numbers, so someone who knew them could tell which are reviewed next; nobody chooses their incident's number, and everything stays in line until it is judged. Answering "attack" does not reopen the incident. Until real people can be added, only made-up incidents are offered.

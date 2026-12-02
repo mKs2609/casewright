@@ -3,12 +3,14 @@ import type { ReactNode } from "react";
 
 import { isAttack, isWaiting, ofKind, shown, type Filters, type KindChoice, type Show } from "../filters";
 import { CountUp, Skeleton } from "../motion";
-import type { AuditCheck, IncidentSummary } from "../types";
-import { FeedbackNumbers } from "./Feedback";
+import type { AuditCheck, IncidentSummary, User } from "../types";
+import { canDecide } from "./Actions";
+import { ClosedToReview, FeedbackNumbers } from "./Feedback";
 import { IncidentList } from "./IncidentList";
 import type { Tab } from "./IncidentPage";
 
 interface Props {
+  user: User;
   incidents: IncidentSummary[] | null;
   audit: AuditCheck | null;
   error: string | null;
@@ -54,7 +56,7 @@ const SHOW_WORDS: Record<Exclude<Show, "all">, string> = { attacks: "attacks", w
  * The first page after logging in: a few figures at a glance, which also filter the incidents below
  * (attacks, or those waiting for a decision), a row of types, then the incidents.
  */
-export function Overview({ incidents, audit, error, filters, onFilter, onOpen }: Props) {
+export function Overview({ user, incidents, audit, error, filters, onFilter, onOpen }: Props) {
   const ofType = incidents?.filter(ofKind(filters.kind)) ?? null;
   const count = (keep: (incident: IncidentSummary) => boolean) => (ofType ? ofType.filter(keep).length : "–");
   const visible = ofType?.filter(shown(filters.show)) ?? null;
@@ -94,6 +96,7 @@ export function Overview({ incidents, audit, error, filters, onFilter, onOpen }:
       </ul>
 
       <FeedbackNumbers incidents={incidents} />
+      {canDecide(user) && <ClosedToReview incidents={incidents} onOpen={onOpen} />}
 
       <div className="filter-row">
         <div className="filter-group" role="group" aria-label="Type">

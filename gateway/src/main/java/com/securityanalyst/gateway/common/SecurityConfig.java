@@ -108,6 +108,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/red-team").hasAnyRole("ANALYST", "ADMIN")
                 // Saying what an incident really was (ADR-66): a judgement, so analysts and admins only.
                 .requestMatchers(HttpMethod.POST, "/api/incidents/*/feedback").hasAnyRole("ANALYST", "ADMIN")
+                // Closed incidents to judge (ADR-68): for the people who may judge them.
+                .requestMatchers(HttpMethod.GET, "/api/feedback/review").hasAnyRole("ANALYST", "ADMIN")
                 // Everything else, including URLs that don't exist: must be logged in.
                 .anyRequest().authenticated())
 

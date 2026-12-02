@@ -1,9 +1,18 @@
-import { Scale, UserRoundSearch } from "lucide-react";
+import { CircleHelp, Scale, SearchCheck, UserRoundSearch } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { api, errorText } from "../api";
-import { feedbackMeaning, when } from "../meaning";
-import type { Feedback, FeedbackCounts, FeedbackLabel, FeedbackSummary, IncidentDetail, IncidentSummary, User } from "../types";
+import { feedbackMeaning, KIND_ICONS, KIND_WORDS, RED_TEAM, SIMULATED, when } from "../meaning";
+import type {
+  Feedback,
+  FeedbackCounts,
+  FeedbackLabel,
+  FeedbackSummary,
+  IncidentDetail,
+  IncidentSummary,
+  ToReview,
+  User,
+} from "../types";
 import { canDecide } from "./Actions";
 import { StatusChip } from "./Chips";
 
@@ -128,7 +137,7 @@ export function FeedbackCard({ incident, user }: { incident: IncidentDetail; use
   );
 }
 
-const BOXES: { key: Exclude<keyof FeedbackCounts, "disputed">; words: string; what: string }[] = [
+const BOXES: { key: Exclude<keyof FeedbackCounts, "disputed" | "unjudged">; words: string; what: string }[] = [
   { key: "caught", words: "Caught", what: "attacks sent to a person" },
   { key: "missed", words: "Missed", what: "attacks closed as safe" },
   { key: "falseAlarms", words: "False alarms", what: "harmless, sent to a person" },
@@ -156,6 +165,11 @@ function Numbers({ title, counts, note }: { title: string; counts: FeedbackCount
       {counts.disputed > 0 && (
         <p className="small muted">
           Analysts disagree on {counts.disputed}; the latest answer is the one counted.
+        </p>
+      )}
+      {counts.unjudged > 0 && (
+        <p className="small muted">
+          <span className="mono">{counts.unjudged}</span> closed, not judged yet: any missed attacks among them are not counted.
         </p>
       )}
       {note && <p className="small muted">{note}</p>}
@@ -207,13 +221,83 @@ export function FeedbackNumbers({ incidents }: { incidents: IncidentSummary[] | 
           <Numbers
             title="Real incidents"
             counts={summary.real}
-            note={answered(summary.real) === 0 ? "None yet: incidents about the sample employees are made up." : null}
+            note={answered(summary.real) + summary.real.unjudged === 0 ? "None yet: incidents about the sample employees are made up." : null}
           />
           <Numbers
             title="Made-up incidents"
             counts={summary.demo}
             note="Demo and red-team runs, and anything about the sample employees."
           />
+        </>
+      )}
+    </section>
+  );
+}
+
+/**
+ * A few closed incidents nobody has judged (ADR-68), so that missed attacks get a chance to be found.
+ * The gateway chooses them. Not shown when there are none. Reloaded whenever the incident list is.
+ */
+export function ClosedToReview({ incidents, onOpen }: { incidents: IncidentSummary[] | null; onOpen: (id: number) => void }) {
+  const [offered, setOffered] = useState<ToReview[]>([]);
+  const [failed, setFailed] = useState(false);
+  const latest = useRef(0);
+
+  useEffect(() => {
+    if (incidents === null) {
+      return;
+    }
+    const request = ++latest.current;
+    api.toReview().then(
+      (loaded) => {
+        if (request === latest.current) {
+          setOffered(loaded);
+          setFailed(false);
+        }
+      },
+      () => {
+        if (request === latest.current) {
+          setFailed(true);
+        }
+      },
+    );
+  }, [incidents]);
+
+  if (!failed && offered.length === 0) {
+    return null;
+  }
+  return (
+    <section className="card feedback" aria-label="Check a few closed incidents">
+      <h2 className="label">
+        <SearchCheck aria-hidden="true" size={14} />
+        Check a few closed incidents
+      </h2>
+      {failed && <p className="error-text">Could not load these incidents. Refresh to try again.</p>}
+      {!failed && (
+        <>
+          <p className="small muted">
+            The system closed these without a person looking. Open one and answer "What was it really?", above its evidence.
+          </p>
+          <ul className="incident-list">
+            {offered.map((incident) => {
+              const KindIcon = KIND_ICONS[incident.kind] ?? CircleHelp;
+              return (
+                <li key={incident.id}>
+                  <button type="button" className="incident-item" onClick={() => onOpen(incident.id)}>
+                    <span className="incident-line">
+                      <KindIcon aria-hidden="true" size={16} />
+                      <span className="sr-only">{KIND_WORDS[incident.kind] ?? incident.kind}</span>
+                      <span className="mono incident-id">#{incident.id}</span>
+                      <span className="subject">{incident.subjectName}</span>
+                      {incident.source === "demo" && <StatusChip meaning={SIMULATED} />}
+                      {incident.source === "red_team" && <StatusChip meaning={RED_TEAM} />}
+                    </span>
+                    <span className="small muted">{when(incident.createdAt)}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </>
       )}
     </section>

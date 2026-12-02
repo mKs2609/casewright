@@ -144,12 +144,23 @@ export interface FeedbackCounts {
   falseAlarms: number;
   correctlyClosed: number;
   disputed: number;
+  /** Closed by the system, and nobody has said what they really were. */
+  unjudged: number;
 }
 
 /** Verdicts against answers: real incidents apart from made-up ones (demo, red-team, or about the sample employees). */
 export interface FeedbackSummary {
   real: FeedbackCounts;
   demo: FeedbackCounts;
+}
+
+/** A closed incident nobody has judged yet. */
+export interface ToReview {
+  id: number;
+  kind: string;
+  subjectName: string;
+  source: string;
+  createdAt: string;
 }
 
 export interface AuditCheck {

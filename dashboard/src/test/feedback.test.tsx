@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { App } from "../App";
-import { FeedbackCard, FeedbackNumbers } from "../components/Feedback";
-import type { Feedback, FeedbackCounts, FeedbackSummary, IncidentDetail, User } from "../types";
+import { ClosedToReview, FeedbackCard, FeedbackNumbers } from "../components/Feedback";
+import type { Feedback, FeedbackCounts, FeedbackSummary, IncidentDetail, ToReview, User } from "../types";
 import { analyst, fakeGateway, incident, liveFeed, loggedInAs, summary, viewer } from "./fixtures";
 
 const at = "2026-11-30T10:00:00Z";
@@ -230,8 +230,8 @@ describe("colleagues' answers", () => {
 });
 
 describe("how often the verdicts were right", () => {
-  const none: FeedbackCounts = { caught: 0, missed: 0, falseAlarms: 0, correctlyClosed: 0, disputed: 0 };
-  const some: FeedbackCounts = { caught: 5, missed: 1, falseAlarms: 2, correctlyClosed: 4, disputed: 1 };
+  const none: FeedbackCounts = { caught: 0, missed: 0, falseAlarms: 0, correctlyClosed: 0, disputed: 0, unjudged: 0 };
+  const some: FeedbackCounts = { caught: 5, missed: 1, falseAlarms: 2, correctlyClosed: 4, disputed: 1, unjudged: 0 };
   const numbers = () => screen.findByRole("region", { name: "How often were the verdicts right?" });
 
   function showNumbers(body: FeedbackSummary) {
@@ -273,6 +273,7 @@ describe("how often the verdicts were right", () => {
     expect(panel).toHaveTextContent("Analysts disagree on 1; the latest answer is the one counted.");
     expect(panel.textContent).not.toContain("%");
     expect(panel).not.toHaveTextContent("None yet");
+    expect(panel).not.toHaveTextContent("not judged yet");
   });
 
   it("keeps made-up incidents apart", async () => {
@@ -285,6 +286,18 @@ describe("how often the verdicts were right", () => {
     expect(panel).toHaveTextContent("Demo and red-team runs, and anything about the sample employees.");
     expect(within(panel).getAllByRole("listitem")).toHaveLength(4);
     expect(panel).not.toHaveTextContent("disagree");
+  });
+
+  it("says how many closed incidents nobody has judged, each group its own", async () => {
+    showNumbers({ real: { ...none, unjudged: 4 }, demo: { ...some, unjudged: 38 } });
+
+    const panel = await numbers();
+    const lines = within(panel).getAllByText(/not judged yet/).map((line) => line.textContent);
+    expect(lines).toEqual([
+      "4 closed, not judged yet: any missed attacks among them are not counted.",
+      "38 closed, not judged yet: any missed attacks among them are not counted.",
+    ]);
+    expect(panel).not.toHaveTextContent("None yet");
   });
 
   it("says so when the numbers cannot be loaded", async () => {
@@ -304,5 +317,123 @@ describe("how often the verdicts were right", () => {
     await waitFor(() => expect(answer).toHaveBeenCalledTimes(1));
     rerender(<FeedbackNumbers incidents={[{ ...summary }]} />);
     await waitFor(() => expect(answer).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe("checking a few closed incidents", () => {
+  const REVIEW = "GET /api/feedback/review";
+  const NAME = "Check a few closed incidents";
+  const one: ToReview = { id: 57, kind: "email", subjectName: "Sara Khan", source: "api", createdAt: at };
+  const two: ToReview = { id: 12, kind: "call_transcript", subjectName: "Arjun Mehta", source: "demo", createdAt: at };
+  const three: ToReview = { id: 31, kind: "login", subjectName: "Priya Sharma", source: "red_team", createdAt: at };
+  const panel = () => screen.findByRole("region", { name: NAME });
+
+  it("is on the Overview, after the numbers and before the incidents", async () => {
+    fakeGateway({
+      ...loggedInAs(analyst),
+      [REVIEW]: { status: 200, body: [one] },
+      "GET /api/feedback/summary": {
+        status: 200,
+        body: { real: { caught: 1, missed: 0, falseAlarms: 0, correctlyClosed: 0, disputed: 0, unjudged: 1 }, demo: { caught: 0, missed: 0, falseAlarms: 0, correctlyClosed: 0, disputed: 0, unjudged: 0 } },
+      },
+    });
+    render(<App />);
+
+    const review = await panel();
+    const numbers = await screen.findByRole("region", { name: "How often were the verdicts right?" });
+    expect(numbers.compareDocumentPosition(review)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getByRole("region", { name: "Incidents" }).compareDocumentPosition(review)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+  });
+
+  it("shows what the gateway chose, in its order, without a verdict", async () => {
+    fakeGateway({ [REVIEW]: { status: 200, body: [one, two, three] } });
+    render(<ClosedToReview incidents={[summary]} onOpen={() => {}} />);
+
+    expect(await panel()).toHaveTextContent('answer "What was it really?", above its evidence');
+    const names = within(await panel()).getAllByRole("button").map((button) => button.textContent);
+    expect(names[0]).toContain("Email#57Sara Khan");
+    expect(names[0]).not.toContain("Simulated");
+    expect(names[1]).toContain("Phone call#12Arjun MehtaSimulated");
+    expect(names[2]).toContain("Sign-ins#31Priya SharmaRed team");
+    expect(names).toHaveLength(3);
+  });
+
+  it("opens an incident where it can be judged", async () => {
+    fakeGateway({ ...loggedInAs(analyst), [REVIEW]: { status: 200, body: [one] } });
+    render(<App />);
+
+    await userEvent.setup().click(within(await panel()).getByRole("button"));
+
+    expect(window.location.hash).toBe("#/incidents/57");
+    expect(await attack()).toBeInTheDocument();
+  });
+
+  it("offers another once one is judged", async () => {
+    let body = [one, two];
+    fakeGateway({ [REVIEW]: () => ({ status: 200, body }) });
+    const { rerender } = render(<ClosedToReview incidents={[summary]} onOpen={() => {}} />);
+    await panel();
+
+    body = [two, three];
+    rerender(<ClosedToReview incidents={[{ ...summary }]} onOpen={() => {}} />);
+
+    await waitFor(() => expect(screen.queryByText("#57")).toBeNull());
+    expect(screen.getByText("#31")).toBeInTheDocument();
+  });
+
+  it("is gone when there is nothing left to judge", async () => {
+    let body = [one];
+    fakeGateway({ [REVIEW]: () => ({ status: 200, body }) });
+    const { rerender } = render(<ClosedToReview incidents={[summary]} onOpen={() => {}} />);
+    await panel();
+
+    body = [];
+    rerender(<ClosedToReview incidents={[{ ...summary }]} onOpen={() => {}} />);
+
+    await waitFor(() => expect(screen.queryByRole("region", { name: NAME })).toBeNull());
+  });
+
+  it("is neither shown to viewers nor asked for", async () => {
+    const gateway = fakeGateway({ ...loggedInAs(viewer), [REVIEW]: { status: 200, body: [one] } });
+    render(<App />);
+
+    await waitFor(() => expect(gateway.mock.calls.map(([url]) => url)).toContain("/api/feedback/summary"));
+    await screen.findByText("Sara Khan");
+    expect(screen.queryByRole("region", { name: NAME })).toBeNull();
+    expect(gateway.mock.calls.map(([url]) => url)).not.toContain("/api/feedback/review");
+  });
+
+  it("says so when they cannot be loaded", async () => {
+    fakeGateway({ [REVIEW]: { status: 500, body: { error: "x" } } });
+    render(<ClosedToReview incidents={[summary]} onOpen={() => {}} />);
+
+    expect(await panel()).toHaveTextContent("Could not load these incidents.");
+  });
+
+  it("waits for the incident list, and ignores an answer that arrives late", async () => {
+    const finish: ((response: Response) => void)[] = [];
+    const gateway = fakeGateway({});
+    gateway.mockImplementation(() => new Promise((resolve) => finish.push(resolve)));
+    const { rerender } = render(<ClosedToReview incidents={null} onOpen={() => {}} />);
+    expect(finish).toHaveLength(0);
+    rerender(<ClosedToReview incidents={[summary]} onOpen={() => {}} />);
+    rerender(<ClosedToReview incidents={[{ ...summary }]} onOpen={() => {}} />);
+    await waitFor(() => expect(finish).toHaveLength(2));
+
+    finish[1](new Response(JSON.stringify([two]), { status: 200 }));
+    await screen.findByText("#12");
+    finish[0](new Response(JSON.stringify([one]), { status: 200 }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(screen.queryByText("#57")).toBeNull();
+  });
+
+  it("shows everything as plain text, whatever it contains", async () => {
+    const hostile = "<img src=x onerror=alert(1)>";
+    fakeGateway({ [REVIEW]: { status: 200, body: [{ ...one, subjectName: hostile, kind: "<b>x</b>" }] } });
+    const { container } = render(<ClosedToReview incidents={[summary]} onOpen={() => {}} />);
+
+    expect(within(await panel()).getByText(hostile)).toBeInTheDocument();
+    expect(container.querySelector("img, b")).toBeNull();
   });
 });

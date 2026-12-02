@@ -30,10 +30,17 @@ public class FeedbackService {
     public record View(String username, String label, Instant updatedAt) {
     }
 
-    /** Where the verdicts and the analysts' answers meet, for one group of incidents. */
-    public record Counts(int caught, int missed, int falseAlarms, int correctlyClosed, int disputed) {
+    /**
+     * Where the verdicts and the analysts' answers meet, for one group of incidents. Unjudged: closed
+     * by the system, and nobody has said what they really were, so "missed" cannot know about them.
+     */
+    public record Counts(int caught, int missed, int falseAlarms, int correctlyClosed, int disputed, int unjudged) {
 
-        static final Counts NONE = new Counts(0, 0, 0, 0, 0);
+        static final Counts NONE = new Counts(0, 0, 0, 0, 0, 0);
+    }
+
+    /** A closed incident nobody has judged yet. */
+    public record ToReview(Long id, String kind, String subjectName, String source, Instant createdAt) {
     }
 
     /**
@@ -80,7 +87,8 @@ public class FeedbackService {
 
     /**
      * The four boxes (caught, missed, false alarm, correctly closed), counting each incident once by
-     * its latest answer, and how many incidents analysts disagree about.
+     * its latest answer; how many incidents analysts disagree about; and how many closed ones nobody
+     * has judged.
      */
     @Transactional(readOnly = true)
     public Summary summary() {
@@ -99,14 +107,35 @@ public class FeedbackService {
                        count(*) FILTER (WHERE l.label = 'attack' AND i.status = 'closed') AS missed,
                        count(*) FILTER (WHERE l.label = 'harmless' AND i.status <> 'closed') AS false_alarms,
                        count(*) FILTER (WHERE l.label = 'harmless' AND i.status = 'closed') AS correctly_closed,
-                       count(d.incident_id) AS disputed
-                FROM latest l JOIN incidents i ON i.id = l.incident_id
-                LEFT JOIN disputed d ON d.incident_id = l.incident_id
+                       count(d.incident_id) AS disputed,
+                       count(*) FILTER (WHERE l.label IS NULL AND i.status = 'closed') AS unjudged
+                FROM incidents i JOIN verdicts v ON v.incident_id = i.id
+                LEFT JOIN latest l ON l.incident_id = i.id
+                LEFT JOIN disputed d ON d.incident_id = i.id
                 GROUP BY grp""".formatted(placeholders), (RowCallbackHandler) rs -> {
             groups.put(rs.getString("grp"), new Counts(rs.getInt("caught"), rs.getInt("missed"),
-                    rs.getInt("false_alarms"), rs.getInt("correctly_closed"), rs.getInt("disputed")));
+                    rs.getInt("false_alarms"), rs.getInt("correctly_closed"), rs.getInt("disputed"),
+                    rs.getInt("unjudged")));
         }, DemoIdentities.IDENTITIES.toArray());
         return new Summary(groups.getOrDefault("real", Counts.NONE), groups.getOrDefault("demo", Counts.NONE));
+    }
+
+    /**
+     * A few closed incidents nobody has judged, so that missed attacks get a chance to be found (ADR-68).
+     * The order is shuffled but fixed (by a hash of the number): a fresh shuffle for each request would
+     * let people refresh until an incident looked interesting, and the sample would no longer be fair.
+     */
+    @Transactional(readOnly = true)
+    public List<ToReview> review() {
+        return jdbc.query("""
+                SELECT i.id, i.kind, m.display_name, i.source, i.created_at
+                FROM incidents i JOIN verdicts v ON v.incident_id = i.id
+                JOIN monitored_identities m ON m.identity = i.subject_identity
+                WHERE i.status = 'closed'
+                  AND NOT EXISTS (SELECT 1 FROM incident_feedback f WHERE f.incident_id = i.id)
+                ORDER BY md5(i.id::text) LIMIT 3""",
+                (rs, row) -> new ToReview(rs.getLong("id"), rs.getString("kind"), rs.getString("display_name"),
+                        rs.getString("source"), rs.getTimestamp("created_at").toInstant()));
     }
 
     /** The incident's verdict, null while there is none; 404 when the incident does not exist. */
