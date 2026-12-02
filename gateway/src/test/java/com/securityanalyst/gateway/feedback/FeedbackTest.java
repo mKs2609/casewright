@@ -2,11 +2,13 @@ package com.securityanalyst.gateway.feedback;
 
 import static com.securityanalyst.gateway.NoEcho.doesNotEcho;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -256,8 +258,8 @@ class FeedbackTest extends PostgresIntegrationTest {
         incident("api", "needs_review", "malicious");                                     // no answer: not counted
 
         FeedbackService.Summary after = feedback.summary();
-        assertThat(difference(before.real(), after.real())).isEqualTo(new FeedbackService.Counts(2, 1, 1, 1, 0));
-        assertThat(difference(before.demo(), after.demo())).isEqualTo(new FeedbackService.Counts(1, 0, 0, 1, 0));
+        assertThat(difference(before.real(), after.real())).isEqualTo(new FeedbackService.Counts(2, 1, 1, 1, 0, 0));
+        assertThat(difference(before.demo(), after.demo())).isEqualTo(new FeedbackService.Counts(1, 0, 0, 1, 0, 0));
     }
 
     @Test
@@ -270,8 +272,8 @@ class FeedbackTest extends PostgresIntegrationTest {
         }
 
         FeedbackService.Summary after = feedback.summary();
-        assertThat(difference(before.real(), after.real())).isEqualTo(new FeedbackService.Counts(0, 0, 0, 0, 0));
-        assertThat(difference(before.demo(), after.demo())).isEqualTo(new FeedbackService.Counts(3, 0, 0, 0, 0));
+        assertThat(difference(before.real(), after.real())).isEqualTo(new FeedbackService.Counts(0, 0, 0, 0, 0, 0));
+        assertThat(difference(before.demo(), after.demo())).isEqualTo(new FeedbackService.Counts(3, 0, 0, 0, 0, 0));
     }
 
     @Test
@@ -283,7 +285,7 @@ class FeedbackTest extends PostgresIntegrationTest {
         answer(id, "attack", second).andExpect(status().isOk());
 
         // One incident, counted once: missed (the latest answer says attack), and disputed.
-        assertThat(difference(before.real(), feedback.summary().real())).isEqualTo(new FeedbackService.Counts(0, 1, 0, 0, 1));
+        assertThat(difference(before.real(), feedback.summary().real())).isEqualTo(new FeedbackService.Counts(0, 1, 0, 0, 1, -1));
     }
 
     @Test
@@ -291,11 +293,90 @@ class FeedbackTest extends PostgresIntegrationTest {
         mvc.perform(get("/api/feedback/summary").cookie(analyst)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.real.caught").isNumber())
                 .andExpect(jsonPath("$.real.correctlyClosed").isNumber())
-                .andExpect(jsonPath("$.demo.disputed").isNumber());
+                .andExpect(jsonPath("$.demo.disputed").isNumber())
+                .andExpect(jsonPath("$.demo.unjudged").isNumber());
+    }
+
+    @Test
+    void theSummaryCountsClosedIncidentsNobodyHasJudgedInTheirOwnGroup() throws Exception {
+        FeedbackService.Summary before = feedback.summary();
+
+        incident("api", "closed", "benign");                                              // unjudged, real
+        incident("demo", "closed", "benign");                                             // unjudged, made up
+        incident("api", "closed", "benign", "sara.khan");                                 // unjudged, made up
+        incident("api", "closed", null);                                                  // no verdict: cannot be judged
+        incident("api", "needs_review", "malicious");                                     // sent to a person
+        answer(incident("api", "closed", "benign"), "harmless", analyst);                 // judged
+
+        FeedbackService.Summary after = feedback.summary();
+        assertThat(difference(before.real(), after.real())).isEqualTo(new FeedbackService.Counts(0, 0, 0, 1, 0, 1));
+        assertThat(difference(before.demo(), after.demo())).isEqualTo(new FeedbackService.Counts(0, 0, 0, 0, 0, 2));
+    }
+
+    /** What the review should offer, worked out apart from its query: other tests' incidents count too. */
+    private List<Long> expectedReview() {
+        return jdbc.queryForList("""
+                SELECT i.id, i.status, md5(i.id::text) AS hash, v.incident_id IS NOT NULL AS has_verdict,
+                       (SELECT count(*) FROM incident_feedback f WHERE f.incident_id = i.id) AS answers
+                FROM incidents i LEFT JOIN verdicts v ON v.incident_id = i.id""").stream()
+                .filter(row -> row.get("status").equals("closed") && row.get("has_verdict").equals(true)
+                        && row.get("answers").equals(0L))
+                .sorted(Comparator.comparing(row -> (String) row.get("hash")))
+                .limit(3).map(row -> (Long) row.get("id")).toList();
+    }
+
+    private List<Long> offered() {
+        return feedback.review().stream().map(FeedbackService.ToReview::id).toList();
+    }
+
+    @Test
+    void theReviewOffersThreeClosedIncidentsNobodyHasJudgedInAFixedShuffledOrder() throws Exception {
+        for (int i = 0; i < 25; i++) {
+            incident(i % 2 == 0 ? "api" : "demo", "closed", "benign");
+            incident("api", "needs_review", "malicious");
+            incident("api", "closed", null);
+            Long judged = incident("api", "closed", "benign");
+            jdbc.update("INSERT INTO incident_feedback (incident_id, user_id, label) VALUES (?, ?, 'harmless')", judged, creator);
+        }
+
+        assertThat(offered()).hasSize(3).isEqualTo(expectedReview());
+        assertThat(offered()).isEqualTo(offered());
+    }
+
+    @Test
+    void anAnsweredIncidentLeavesTheReviewForEveryoneAndAnotherTakesItsPlace() throws Exception {
+        for (int i = 0; i < 4; i++) {
+            incident("api", "closed", "benign");
+        }
+        List<Long> first = offered();
+
+        answer(first.get(0), "attack", analyst).andExpect(status().isOk());
+
+        List<Long> next = offered();
+        assertThat(next).hasSize(3).doesNotContain(first.get(0)).startsWith(first.get(1), first.get(2));
+        mvc.perform(get("/api/feedback/review").cookie(second)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(first.get(1)));
+        // This answer may be on another class's incident; it goes with the analyst who gave it.
+    }
+
+    @Test
+    void theReviewSaysOnlyWhatACardShows() throws Exception {
+        incident("demo", "closed", "benign");
+
+        mvc.perform(get("/api/feedback/review").cookie(analyst)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].keys()").value(containsInAnyOrder("id", "kind", "subjectName", "source", "createdAt")));
+    }
+
+    @Test
+    void onlyPeopleWhoMayAnswerAreOfferedIncidentsToReview() throws Exception {
+        mvc.perform(get("/api/feedback/review")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/feedback/review").cookie(login("feedback.viewer", Role.VIEWER)))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/feedback/review").cookie(login("feedback.admin", Role.ADMIN))).andExpect(status().isOk());
     }
 
     private static FeedbackService.Counts difference(FeedbackService.Counts a, FeedbackService.Counts b) {
         return new FeedbackService.Counts(b.caught() - a.caught(), b.missed() - a.missed(), b.falseAlarms() - a.falseAlarms(),
-                b.correctlyClosed() - a.correctlyClosed(), b.disputed() - a.disputed());
+                b.correctlyClosed() - a.correctlyClosed(), b.disputed() - a.disputed(), b.unjudged() - a.unjudged());
     }
 }

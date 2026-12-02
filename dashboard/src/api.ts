@@ -9,6 +9,7 @@ import type {
   IncidentDetail,
   IncidentSummary,
   RedTeamCard,
+  ToReview,
   User,
 } from "./types";
 
@@ -124,6 +125,7 @@ export const api = {
   giveFeedback: (incidentId: number, label: FeedbackLabel) =>
     post<Feedback[]>(`/incidents/${incidentId}/feedback`, { label }),
   feedbackSummary: () => get<FeedbackSummary>("/feedback/summary"),
+  toReview: () => get<ToReview[]>("/feedback/review"),
   auditCheck: () => get<AuditCheck>("/audit/verify"),
   /** The demo buttons. Names that are not plain lowercase words are dropped: they become part of a URL. */
   demoScenarios: async () =>

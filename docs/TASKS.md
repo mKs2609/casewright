@@ -3,28 +3,25 @@
 The working board. [`ROADMAP.md`](ROADMAP.md) is the long-term plan; this file tracks what is happening **now**.
 Updated at the start and end of every step.
 
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-02
 
 ---
 
 ## Now
 
-### Step 26: Real incidents are about real people (on `feature/real-incidents`, ADR-67)
-Every incident here is about one of three fictional employees, however it was sent, so nothing should count as real yet. An incident counts as real only if it came through the API and is about someone else.
-- [x] The design told to Mohit before it is built ("by person", not a "sample" mark in the request)
-- [x] The summary counts incidents about the sample employees as made up
-- [x] The Overview says so
-- [x] Tests and mutation checks (7 of 7); docs
-- [x] A real run (Mohit answered incident 81, sent through the API about a sample employee: made-up 2 to 3, real still 0, the chain valid)
+### Step 27: Reviewing closed incidents (on `feature/review-closed`, ADR-68)
+People mostly open what was flagged, so "missed: 0" may only mean nobody looked. The Overview offers a few closed incidents nobody has judged, in a shuffled but fixed order.
+- [x] The design told to Mohit before it is built
+- [x] The gateway chooses up to 3, for analysts and admins, and counts the closed ones nobody has judged
+- [x] The card on the Overview, and the count beside the numbers
+- [x] Tests and mutation checks (24 of 24); docs
+- [x] A real run (Mohit ran two harmless scenarios and answered incident 84: it left the review, 66 and 83 stayed in the same order, one audit entry; the card now says where to answer, which was hard to find)
 - [ ] All checks pass on GitHub
 - [ ] Merged
 
 ## Next
 
-The last two steps (decided with Mohit; the project ends there):
-
-### Step 27: Reviewing closed incidents
-The Overview offers a few random closed incidents nobody has answered, so missed attacks get a fair chance to show up.
+The last step (decided with Mohit; the project ends there):
 
 ### Step 28: Finish for showing
 A short demo video, a README pass, interview preparation from the handbook.
@@ -51,6 +48,7 @@ Oracle Cloud's free ARM server (ADR-56), or Azure for Students if its support li
 
 ## Done
 
+- **2026-12-02:** Step 26 (an incident is real only if it is about a real person) merged: PR #37, with every check passing.
 - **2026-12-01:** Step 25b (analyst feedback in the dashboard) merged: PR #36. CodeQL first failed on a test that escaped a search pattern by hand; fixed by matching plain text.
 - **2026-11-30:** Step 25a (analyst feedback in the gateway) merged: PR #35, with every check passing, and with corrections to what the evaluation said about the fourth set and Mohit's calls (wording only).
 - **2026-11-28:** Step 24 (recognising requests) merged: PR #34, with every check passing. On the fourth held-out set: phone scams caught 0 to 2 of 10, no new false alarm; on Mohit's own 10 calls: 3 of 5 caught and no false alarm, the same as before the change.

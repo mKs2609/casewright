@@ -50,4 +50,9 @@ public class FeedbackController {
     public FeedbackService.Summary summary() {
         return feedback.summary();
     }
+
+    @GetMapping("/api/feedback/review")
+    public List<FeedbackService.ToReview> review() {
+        return feedback.review();
+    }
 }

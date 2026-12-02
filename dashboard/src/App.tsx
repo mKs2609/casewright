@@ -204,6 +204,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
       <main className="main">
         {route.page === "overview" && (
           <Overview
+            user={user}
             incidents={incidents}
             audit={audit}
             error={listError}

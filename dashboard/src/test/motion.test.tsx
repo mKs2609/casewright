@@ -6,7 +6,7 @@ import { EvidenceTimeline, IncidentHeader } from "../components/Investigation";
 import { Overview } from "../components/Overview";
 import { NO_FILTERS } from "../filters";
 import { CountUp } from "../motion";
-import { analyst, fakeGateway, incident, loggedInAs, summary } from "./fixtures";
+import { analyst, fakeGateway, incident, loggedInAs, summary, viewer } from "./fixtures";
 
 const motion = (reduced: boolean) =>
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: reduced && query.includes("reduce"), media: query }));
@@ -67,11 +67,11 @@ describe("evidence arriving", () => {
 
 describe("loading", () => {
   it("shows placeholder shapes, read out as Loading, until the incidents arrive", () => {
-    const { rerender } = render(<Overview incidents={null} audit={null} error={null} filters={NO_FILTERS} onFilter={() => {}} onOpen={() => {}} />);
+    const { rerender } = render(<Overview user={viewer} incidents={null} audit={null} error={null} filters={NO_FILTERS} onFilter={() => {}} onOpen={() => {}} />);
     expect(screen.getByText("Loading...").closest("[aria-busy='true']")).not.toBeNull();
     expect(screen.queryByRole("region", { name: "Incidents" })).not.toBeInTheDocument();
 
-    rerender(<Overview incidents={[summary]} audit={null} error={null} filters={NO_FILTERS} onFilter={() => {}} onOpen={() => {}} />);
+    rerender(<Overview user={viewer} incidents={[summary]} audit={null} error={null} filters={NO_FILTERS} onFilter={() => {}} onOpen={() => {}} />);
     expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Incidents" })).toBeInTheDocument();
   });
