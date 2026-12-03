@@ -3,33 +3,18 @@
 The working board. [`ROADMAP.md`](ROADMAP.md) is the long-term plan; this file tracks what is happening **now**.
 Updated at the start and end of every step.
 
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-03
 
 ---
 
 ## Now
 
-### Step 27: Reviewing closed incidents (on `feature/review-closed`, ADR-68)
-People mostly open what was flagged, so "missed: 0" may only mean nobody looked. The Overview offers a few closed incidents nobody has judged, in a shuffled but fixed order.
-- [x] The design told to Mohit before it is built
-- [x] The gateway chooses up to 3, for analysts and admins, and counts the closed ones nobody has judged
-- [x] The card on the Overview, and the count beside the numbers
-- [x] Tests and mutation checks (24 of 24); docs
-- [x] A real run (Mohit ran two harmless scenarios and answered incident 84: it left the review, 66 and 83 stayed in the same order, one audit entry; the card now says where to answer, which was hard to find)
-- [ ] All checks pass on GitHub
-- [ ] Merged
-
-## Next
-
-The last step (decided with Mohit; the project ends there):
-
-### Step 28: Finish for showing
-A short demo video, a README pass, interview preparation from the handbook.
-
-### Optional
-- A short demo video or GIF at the top of the README (Mohit decided it is not needed for now)
+Nothing: the project is finished. Step 28 was the last (decided with Mohit); what would come next is in [`ROADMAP.md`](ROADMAP.md).
 
 ## Waiting
+
+### A demo video (whenever Mohit records it)
+The script is ready in Mohit's notes; its link would go at the top of the README.
 
 ### Going live on a server (when a hosting account works)
 Oracle Cloud's free ARM server (ADR-56), or Azure for Students if its support lifts the block. Everything for it is built and checked in CI.
@@ -48,6 +33,8 @@ Oracle Cloud's free ARM server (ADR-56), or Azure for Students if its support li
 
 ## Done
 
+- **2026-12-03:** Step 28 (finish for showing), the last step, merged with its pull request: the README checked against the code (the evaluation count corrected to 254; feedback and the review of closed incidents added; real-use accuracy in the Limitations; the accuracy section shortened, its full history kept in `EVALUATION.md`), and a clean-up (no unused code found; old dates and "draft" marks on four documents, an answered question in the PRD, the roadmap's out-of-date plans). The demo video is left for later.
+- **2026-12-02:** Step 27 (reviewing closed incidents) merged: PR #38. The dependency audit failed once with the scanner's own error (exit code 127, not a finding; every library checked clean); re-run, then every check passed.
 - **2026-12-02:** Step 26 (an incident is real only if it is about a real person) merged: PR #37, with every check passing.
 - **2026-12-01:** Step 25b (analyst feedback in the dashboard) merged: PR #36. CodeQL first failed on a test that escaped a search pattern by hand; fixed by matching plain text.
 - **2026-11-30:** Step 25a (analyst feedback in the gateway) merged: PR #35, with every check passing, and with corrections to what the evaluation said about the fourth set and Mohit's calls (wording only).

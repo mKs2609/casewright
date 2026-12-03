@@ -1,6 +1,6 @@
 # Roadmap
 
-**Last updated:** 2026-11-09
+**Last updated:** 2026-12-03
 
 One feature at a time. A step is finished only when it is **built, explained, tested, and committed by Mohit**.
 The code is public on GitHub; every step reaches `main` through a pull request (see [`GIT_WORKFLOW.md`](GIT_WORKFLOW.md)).
@@ -38,8 +38,8 @@ Status: ✅ committed · 🟡 built, waiting for review/commit · ⬜ not starte
 | 19a | **Containers** | Docker, Compose, reverse proxies, least privilege in containers | The whole system starts in containers in CI and passes a visitor's journey and the isolation checks | ✅ |
 | 19b | **Public demo mode** | Safe public access to a demo | Sign-up closed, a "Try the demo" button, no free-text incidents for the demo account, per-visitor limits | ✅ |
 | 19c | **Containers on ARM** | CI on more than one kind of processor | The containers are built and smoke-tested on ARM, like the free server, on every pull request (ADR-56) | ✅ |
-| 19d | **Try it yourself** | Dev containers, GitHub Codespaces, port forwarding | Anyone with a GitHub account opens a private, working copy from the README; a short demo video shows it (ADR-62) | ✅ (the video follows) |
-| 19e | **Finishing touches** | Consistent controls, filters in the address, writing for a reader | The sidebar's foot and the login button match the rest; Refresh confirms itself; the Overview's figures and types filter the incidents; a README for recruiters and engineers; an MIT licence; then a short video | ✅ (the video follows) |
+| 19d | **Try it yourself** | Dev containers, GitHub Codespaces, port forwarding | Anyone with a GitHub account opens a private, working copy from the README; a short demo video shows it (ADR-62) | ✅ (the video: later) |
+| 19e | **Finishing touches** | Consistent controls, filters in the address, writing for a reader | The sidebar's foot and the login button match the rest; Refresh confirms itself; the Overview's figures and types filter the incidents; a README for recruiters and engineers; an MIT licence; then a short video | ✅ (the video: later) |
 | 19f | **Going live** | A real server, DNS, Let's Encrypt | The demo is reachable at its public address over HTTPS | ⏸ when a hosting account works (Oracle Cloud's card check and Azure for Students' sign-up both refused) |
 | 20a | **The new look** | Design tokens, self-hosted fonts, contrast, canvas animation | Every screen in one "signal" style (near-black on a blueprint grid, one soft indigo signal colour, editorial serif, icons with the labels); a simple centred login over a dotted globe (ADR-57) | ✅ |
 | 20b | **Front page** | Scroll-driven sections, progressive enhancement | A scrolling front page before login: how it investigates, two reports, a human approves, measured accuracy, red-team results | ✅ (two sections: how it investigates; two reports and a person decides) |
@@ -52,10 +52,12 @@ Status: ✅ committed · 🟡 built, waiting for review/commit · ⬜ not starte
 | 25a | **Analyst feedback: gateway** | Ground truth from real decisions, upserts, aggregate queries | An analyst records whether an incident was an attack or harmless; the gateway audits it and reports agreement with the verdicts, real incidents apart from demo ones (ADR-66) | ✅ |
 | 25b | **Analyst feedback: dashboard** | Small forms, showing agreement honestly | On each incident, "what was it really?" and who said what; the agreement numbers on the Overview | ✅ |
 | 26 | **Real incidents** | Defining what a measurement counts | Only incidents about people outside the sample employees count as real (ADR-67) | ✅ |
-| 27 | **Reviewing closed incidents** | Selection bias, random sampling | The Overview offers a few closed incidents to judge, in a shuffled order nobody can steer (ADR-68) | 🟡 |
-| 28 | **Finish for showing** | Presenting a project | A demo video, a README pass, interview preparation | ⬜ |
+| 27 | **Reviewing closed incidents** | Selection bias, random sampling | The Overview offers a few closed incidents to judge, in a shuffled order nobody can steer (ADR-68) | ✅ |
+| 28 | **Finish for showing** | Presenting a project | A README pass and clean-up (the demo video later) | ✅ |
 
-## Suggested pace (8 weeks)
+## The pace first planned (8 weeks)
+
+The original plan, kept for the record: the project grew from 18 steps to 28, with deployment, design and honest measurement added along the way.
 
 | Week | Steps |
 |---|---|
@@ -68,12 +70,13 @@ Status: ✅ committed · 🟡 built, waiting for review/commit · ⬜ not starte
 | 7 | 16–17 |
 | 8 | 18, polish, demo video, rehearsal |
 
-## After the roadmap (stretch)
+## If the project continued
 
-Uploading `.eml` files · a real threat-intel feed behind a flag · analyst feedback on verdicts · grouping related incidents into campaigns · investigation replay · anchoring the audit chain externally.
-
-## After step 18b
-
-Deployment is steps 19a to 19d above (decided with Mohit: a live demo on Oracle Cloud's free server, a DuckDNS name, no AI model on the server; ADR-54). After it: **design and UI/UX polish** (steps 20a to 20d, from Mohit's style references). Going live was then blocked from outside the project (Oracle Cloud's card check and Azure for Students' sign-up both refused), so step 19d became **Try it yourself**: an "Open in GitHub Codespaces" button and a demo video (ADR-62); then come finishing touches and a demo video (19e); going live is step 19f, whenever a hosting account works. The final handbook was dropped: the handbook stays Mohit's own notes.
-
-The evaluation (ADR-53) points to the biggest gap to close later: attacks phrased as calm requests with no tell-tale words; and, with the AI model on, too many false alarms (its verdicts need calibrating). Step 22 (ADR-63) tried more keyword rules: they helped only on the sets they came from, so the next round should change how evidence adds up (phone calls start with almost none), measured on a new fresh set.
+The project ends with step 28 (decided with Mohit). What would come next:
+- **Going live** (step 19f): everything is built and checked in CI; it needs only a hosting account.
+- **Real people to protect**, so the feedback numbers count real incidents (ADR-67).
+- **A new fresh test set**, written by someone else, before the next round of detection work (ADR-63).
+- **Calibrating the AI model's verdicts**: it catches every attack it was tested on but raises too many false alarms (ADR-53).
+- **A second approver** for high-risk actions.
+- **The audit chain's head stored outside the database**, so removed entries are noticed too.
+- From the original stretch list: uploading `.eml` files, a real threat-intel feed behind a flag, grouping related incidents into campaigns, investigation replay.

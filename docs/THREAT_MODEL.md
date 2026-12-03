@@ -1,6 +1,6 @@
 # Threat Model
 
-**Status:** Draft v1 · **Last updated:** 2026-10-02
+**Status:** Final · **Last updated:** 2026-11-12
 Method: STRIDE per trust boundary, plus AI-specific abuse cases. Controls are tracked to completion in `SECURITY.md`; the "Step" column points to [`ROADMAP.md`](ROADMAP.md).
 
 ---

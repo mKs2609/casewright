@@ -1,6 +1,6 @@
 # Reasoning Agent Design
 
-**Status:** Draft v1 · **Last updated:** 2026-10-02
+**Status:** Final · **Last updated:** 2026-11-10
 This document specifies the AI agent that investigates incidents (the `agent/` service).
 For instructions aimed at AI *coding assistants* working on this repo, see [`../AGENTS.md`](../AGENTS.md).
 
