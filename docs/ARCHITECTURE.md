@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Draft v1 · **Last updated:** 2026-10-02
+**Status:** Final · **Last updated:** 2026-12-03
 Decisions referenced as ADR-n are recorded in [`DECISIONS.md`](DECISIONS.md).
 
 ---
