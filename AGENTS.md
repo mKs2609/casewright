@@ -40,6 +40,7 @@ An agentic AI security analyst: it investigates a suspicious event with tools, e
 | Make a user an admin | `powershell -ExecutionPolicy Bypass -File scripts\set-role.ps1 -Username <name> -Role ADMIN` |
 | Walk through a login session | `powershell -ExecutionPolicy Bypass -File scripts\try-auth.ps1 -Username <name>` |
 | Submit a sample incident and watch its status | `powershell -ExecutionPolicy Bypass -File scripts\try-incident.ps1 -Username <name>` (needs the gateway and the agent running) |
+| Every suite at once (what a fresh clone needs; CI's "One-command tests" job runs it) | `bash scripts/test-all.sh` (Git Bash on Windows; needs Java 25+, Python 3.14, Node 24+; sets up the agent's `.venv` and the dashboard's packages if missing; refuses root) |
 | Gateway tests | `cd gateway; .\mvnw.cmd test` (uses its own embedded PostgreSQL; needs no setup) |
 | Run gateway | `cd gateway; .\mvnw.cmd spring-boot:run` (https://localhost:8443/api/health) |
 | Agent: one-time setup | `cd agent; python -m venv .venv; .\.venv\Scripts\python.exe -m pip install --require-hashes -r requirements-dev.txt` |

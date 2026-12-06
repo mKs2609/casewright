@@ -43,7 +43,7 @@ If you already have a `.env` from before the audit log, run `setup-secrets.ps1` 
 
 Settings such as how long approvals stay open (`actions.approval-lifetime`, 24 hours) and which domains can never be blocked (`actions.protected-domains`) are in `gateway/src/main/resources/application.properties`.
 
-Run the tests (they start their own throwaway PostgreSQL, so they need no setup). GitHub also runs them on every pull request:
+Run the tests (they start their own throwaway PostgreSQL, so they need no setup). GitHub also runs them on every pull request. To run every suite at once (gateway, agent, dashboard and its type check), use `bash scripts/test-all.sh` from the repository root (Git Bash on Windows). Just the gateway:
 
 ```bash
 cd gateway

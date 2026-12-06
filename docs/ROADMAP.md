@@ -1,6 +1,6 @@
 # Roadmap
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-06
 
 One feature at a time. A step is finished only when it is **built, explained, tested, and committed by Mohit**.
 The code is public on GitHub; every step reaches `main` through a pull request (see [`GIT_WORKFLOW.md`](GIT_WORKFLOW.md)).
@@ -54,6 +54,7 @@ Status: ✅ committed · 🟡 built, waiting for review/commit · ⬜ not starte
 | 26 | **Real incidents** | Defining what a measurement counts | Only incidents about people outside the sample employees count as real (ADR-67) | ✅ |
 | 27 | **Reviewing closed incidents** | Selection bias, random sampling | The Overview offers a few closed incidents to judge, in a shuffled order nobody can steer (ADR-68) | ✅ |
 | 28 | **Finish for showing** | Presenting a project | A README pass and clean-up (the demo video later) | ✅ |
+| 29 | **One-command tests** | Reproducibility, writing for someone else's machine | `bash scripts/test-all.sh` runs every suite from a fresh clone, and CI proves it on a clean Linux machine | 🟡 |
 
 ## The pace first planned (8 weeks)
 
@@ -72,7 +73,7 @@ The original plan, kept for the record: the project grew from 18 steps to 28, wi
 
 ## If the project continued
 
-The project ends with step 28 (decided with Mohit). What would come next:
+The project was finished with step 28 (decided with Mohit); step 29 made the tests easy to run on someone else's machine. What would come next:
 - **Going live** (step 19f): everything is built and checked in CI; it needs only a hosting account.
 - **Real people to protect**, so the feedback numbers count real incidents (ADR-67).
 - **A new fresh test set**, written by someone else, before the next round of detection work (ADR-63).
