@@ -113,6 +113,12 @@ Around them sit the usual web defences: Argon2 password hashes, short-lived toke
 | Agent (Python) | 1269 | The six demo scenarios with and without the AI, the 254-incident evaluation, and a red-team suite where a scripted hijacked model tries every trick and is refused or overruled |
 | Dashboard (TypeScript) | 176 | Hostile markup in every incident field staying text, no links built from incident data, roles, session renewal, the live feed, the filters, accessible tabs, design tokens only |
 
+**Run them yourself.** One command runs every suite from a fresh clone. It needs Java 25, Python 3.14 and Node 24, but no Docker and no database (the gateway tests start their own PostgreSQL). Run it as an ordinary user, not root: PostgreSQL refuses to run as root. On Windows, use Git Bash. CI runs the same command on a clean Linux machine on every pull request.
+
+```bash
+bash scripts/test-all.sh
+```
+
 **Tests of the tests.** New code is checked by breaking it on purpose, one change at a time (for example removing the role check on approvals, or the tool allow-list itself), and confirming a named test fails. The latest changes, analyst feedback and the review of closed incidents: 76 of 76 caught (31 in the gateway, 45 in the dashboard).
 
 **Security in CI.** A dependency audit, a scan of the whole git history for secrets and static analysis run on every pull request and every week; any finding fails the build. Dependencies are pinned to exact versions (Python packages by hash, container images by digest).
@@ -152,6 +158,7 @@ The target is at least 90% caught with at most 10% false alarms, and nothing mee
 ├── dashboard/      React, TypeScript: the front page and login, Overview, Scenarios, each incident's page
 ├── deploy/         Containers for a server or a codespace: Compose, Caddy, setup scripts, smoke tests
 ├── .devcontainer/  GitHub Codespaces: what "Try it yourself" starts
+├── scripts/        Running every test, setting up a development machine, measuring accuracy
 ├── docs/           Project documents
 └── SECURITY.md     Every security item, its status and its test
 ```

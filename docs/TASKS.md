@@ -3,13 +3,21 @@
 The working board. [`ROADMAP.md`](ROADMAP.md) is the long-term plan; this file tracks what is happening **now**.
 Updated at the start and end of every step.
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-06
 
 ---
 
 ## Now
 
-Nothing: the project is finished. Step 28 was the last (decided with Mohit); what would come next is in [`ROADMAP.md`](ROADMAP.md).
+### Step 29: one-command tests (`feature/one-command-tests`)
+Anyone cloning the repository should be able to check the test counts in the README without working out three setups: one command, proved on a clean Linux machine.
+- [x] `scripts/test-all.sh`: checks Java 25+, Python 3.14 and Node 24+ (listing everything missing at once), refuses root (PostgreSQL does), sets up the agent's `.venv` and the dashboard's packages if missing, runs the four checks and ends with a pass/fail summary
+- [x] A real run here (Git Bash): gateway 388, agent 1269, dashboard 176, type check clean; the missing-tools and failing-suite paths checked
+- [x] CI's "One-command tests" job runs it on a clean Linux machine
+- [x] README ("Run them yourself"), `DEVELOPMENT.md`, `AGENTS.md`
+- [ ] The pull request's checks pass, including the new job; merged (Mohit)
+
+Afterwards nothing is planned; what would come next is in [`ROADMAP.md`](ROADMAP.md).
 
 ## Waiting
 
