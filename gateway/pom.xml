@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.2</version>
+		<version>4.1.3</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.securityanalyst</groupId>
@@ -32,6 +32,8 @@
 		<bucket4j.version>8.21.0</bucket4j.version>
 		<embedded-postgres.version>2.2.2</embedded-postgres.version>
 		<embedded-postgres-binaries.version>16.15.0</embedded-postgres-binaries.version>
+		<!-- Security fix; remove once Spring Boot ships 11.0.29 or later -->
+		<tomcat.version>11.0.29</tomcat.version>
 	</properties>
 	<dependencyManagement>
 		<dependencies>
